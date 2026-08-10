@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Cyber Schulte - 赛博舒尔特方格</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="header-bar">
+      <div class="title-wrap">
+        <h1 class="title">CYBER SCHULTE</h1>
+        <p class="subtitle">赛博舒尔特方格</p>
+      </div>
+      <div class="best-chip">
+        <span class="best-label">BEST</span>
+        <span class="best-value" id="bestValue">--:--.--</span>
+      </div>
+    </header>
+
+    <section class="controls">
+      <div class="control-group">
+        <span class="control-label">GRID</span>
+        <div class="seg" id="sizeSeg">
+          <button type="button" data-size="3">3×3</button>
+          <button type="button" data-size="4">4×4</button>
+          <button type="button" data-size="5" class="active">5×5</button>
+          <button type="button" data-size="6">6×6</button>
+          <button type="button" data-size="7">7×7</button>
+        </div>
+      </div>
+      <div class="control-group">
+        <span class="control-label">MODE</span>
+        <div class="seg" id="modeSeg">
+          <button type="button" data-mode="num" class="active">数字</button>
+          <button type="button" data-mode="letter">字母</button>
+        </div>
+        <span class="control-hint">字母模式仅支持 ≤ 5×5</span>
+      </div>
+    </section>
+
+    <section class="hud">
+      <div class="hud-item">
+        <span class="hud-label">NEXT</span>
+        <span class="hud-value hud-next" id="nextValue">1</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">TIME</span>
+        <span class="hud-value" id="timeValue">00:00.00</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">MISS</span>
+        <span class="hud-value hud-miss" id="missValue">0</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">DONE</span>
+        <span class="hud-value" id="doneValue">0 / 25</span>
+      </div>
+    </section>
+
+    <section class="board-wrap">
+      <div class="board" id="board"></div>
+
+      <div class="overlay start-overlay" id="startOverlay">
+        <p class="overlay-title">READY?</p>
+        <p class="overlay-desc">按顺序点击格子,<br>从第一个目标开始计时</p>
+        <button type="button" class="start-btn" id="startBtn">开始挑战</button>
+      </div>
+
+      <div class="overlay result-overlay hidden" id="resultOverlay">
+        <p class="overlay-title result-title">COMPLETE!</p>
+        <div class="result-rows">
+          <div class="result-row">
+            <span>原始用时</span>
+            <span id="rawValue">00:00.00</span>
+          </div>
+          <div class="result-row">
+            <span>点错罚时</span>
+            <span id="penaltyValue">00:00.00</span>
+          </div>
+          <div class="result-row result-final">
+            <span>最终用时</span>
+            <span id="finalValue">00:00.00</span>
+          </div>
+        </div>
+        <p class="record-text" id="recordText"></p>
+        <button type="button" class="again-btn" id="againBtn">再来一局</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>

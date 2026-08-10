@@ -1415,6 +1415,29 @@
       </div>
     </div>
 
+    <!-- schulte (赛博舒尔特方格) -->
+    <div class="cabinet-card" style="--cabinet-color: #ffb703; --shadow-color: rgba(255, 183, 3, 0.25);" onclick="launchGame('schulte', 'CYBER SCHULTE', '#ffb703', 'rgba(255, 183, 3, 0.3)')">
+      <div class="cabinet-marquee">22 // SCHULTE</div>
+      <div class="cabinet-screen">
+        <div class="cabinet-icon">🎯</div>
+        <h2 class="cabinet-title">赛博舒尔特方格</h2>
+      </div>
+      <div class="cabinet-control-panel">
+        <p class="cabinet-desc">3×3–7×7 乱序点阵,数字/字母双模式,点错罚时 2 秒,挑战分档闪电纪录。</p>
+        <div class="cabinet-deck">
+          <div class="coin-slot">
+            <div class="coin-light"></div>
+            COIN
+          </div>
+          <div class="joystick-group">
+            <div class="joy-stick"></div>
+            <div class="joy-btn"></div>
+            <div class="joy-btn"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </main>
 
   <!-- 底部 -->
@@ -1511,6 +1534,10 @@
         { id: 'billiards_clear', name: '满分单杆', desc: '斯诺克单局比赛得分达到 80 分以上' },
         { id: 'billiards_mines', name: '排雷特工', desc: '雷区挑战模式未触发任何霓虹水雷过关' },
         { id: 'billiards_time_god', name: '时空浪人', desc: '限时狂飙模式累计得分超过 200 分' }
+      ],
+      schulte: [
+        { id: 'schulte_first', name: '首战告捷', desc: '完成任意一局舒尔特方格' },
+        { id: 'schulte_flash', name: '闪电序列', desc: '数字模式分档极速纪录:5×5≤15秒 / 6×6≤35秒 / 7×7≤50秒' }
       ]
     };
 
@@ -1535,7 +1562,8 @@
       autotk: '三国演兵录 (Idle)',
       chess: '赛博国际象棋',
       gomoku: '赛博五子棋',
-      billiards: '霓虹斯诺克台球'
+      billiards: '霓虹斯诺克台球',
+      schulte: '赛博舒尔特方格'
     };
 
     class ArcadeAchievementsAPI {
