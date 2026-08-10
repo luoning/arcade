@@ -13,6 +13,7 @@
   const sizeSeg = document.getElementById('sizeSeg');
   const modeSeg = document.getElementById('modeSeg');
   const startBtn = document.getElementById('startBtn');
+  const resetBtn = document.getElementById('resetBtn');
   const startOverlay = document.getElementById('startOverlay');
   const resultOverlay = document.getElementById('resultOverlay');
   const againBtn = document.getElementById('againBtn');
@@ -310,6 +311,11 @@
     resultOverlay.classList.add('hidden');
     newGame(size, mode, true);
     startOverlay.classList.add('hidden'); // 再来一局直接开始,无需再点开始
+  });
+
+  resetBtn.addEventListener('click', () => {
+    ensureAudio();
+    newGame(size, mode, false); // 随时重置:新洗牌,清空计时与错误,立即进入棋盘
   });
 
   // 初始开局

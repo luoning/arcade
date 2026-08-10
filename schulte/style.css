@@ -183,6 +183,18 @@ body::before {
   text-decoration: line-through;
 }
 
+.seg button.reset-btn {
+  color: var(--amber);
+  border-color: rgba(255, 183, 3, 0.45);
+}
+
+.seg button.reset-btn:hover {
+  color: #1a0f00;
+  background: var(--amber);
+  border-color: var(--amber);
+  box-shadow: 0 0 12px rgba(255, 183, 3, 0.5);
+}
+
 .control-hint {
   font-size: 0.68rem;
   color: var(--text-dim);
