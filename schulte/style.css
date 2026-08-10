@@ -80,6 +80,12 @@ body::before {
   gap: 12px;
 }
 
+.header-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
 .title {
   font-family: var(--font-display);
   font-weight: 900;
@@ -121,11 +127,42 @@ body::before {
   color: var(--text);
 }
 
+/* 重置按钮:与 BEST 芯片同组,琥珀色霓虹描边 */
+.reset-btn {
+  width: 46px;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  line-height: 1;
+  color: var(--amber);
+  background: rgba(255, 183, 3, 0.06);
+  border: 1px solid rgba(255, 183, 3, 0.45);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.12s;
+}
+
+.reset-btn:hover {
+  color: #1a0f00;
+  background: var(--amber);
+  border-color: var(--amber);
+  box-shadow: 0 0 14px rgba(255, 183, 3, 0.55);
+}
+
+.reset-btn:active {
+  transform: scale(0.94);
+}
+
+.reset-btn:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 1px;
+}
+
 /* ---------- 控制区 ---------- */
 .controls {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 28px;
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -134,9 +171,9 @@ body::before {
 
 .control-group {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
 }
 
 .control-label {
@@ -144,7 +181,6 @@ body::before {
   font-size: 0.62rem;
   letter-spacing: 0.28em;
   color: var(--text-dim);
-  width: 44px;
 }
 
 .seg {
@@ -181,18 +217,6 @@ body::before {
   opacity: 0.32;
   cursor: not-allowed;
   text-decoration: line-through;
-}
-
-.seg button.reset-btn {
-  color: var(--amber);
-  border-color: rgba(255, 183, 3, 0.45);
-}
-
-.seg button.reset-btn:hover {
-  color: #1a0f00;
-  background: var(--amber);
-  border-color: var(--amber);
-  box-shadow: 0 0 12px rgba(255, 183, 3, 0.5);
 }
 
 .control-hint {
