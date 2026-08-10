@@ -219,7 +219,7 @@
 
     postAchievement('schulte_first');
     if (mode === 'num' && FLASH_THRESHOLDS[size] && final <= FLASH_THRESHOLDS[size]) {
-      postAchievement('schulte_flash');
+      postAchievement('schulte_flash_' + size);
     }
   }
 
