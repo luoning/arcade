@@ -140,6 +140,18 @@ function cityAction(type) {
 
     const cData = gameState.cities[cName];
     const pLord = getPlayerLordName();
+
+    // 统一归属守卫:己方指令与敌方指令分别校验
+    const ownRequired = ["recruit_shield", "recruit_spear", "recruit_cavalry", "train_matrix", "levy", "demob", "farm"];
+    if (ownRequired.includes(type) && cData.union !== pLord) {
+        addLog("操作失败", "此指令只能对我方城池执行！", "system");
+        return;
+    }
+    if ((type === "attack" || type === "plot") && cData.union === pLord) {
+        addLog("操作失败", "此指令不能对我方城池执行！", "system");
+        return;
+    }
+
     // 董卓被动【穷兵黩武】减免因子
     const isDongDiscount = (pLord === "董卓" || (pLord === "刘备" && gameState.script === "赤壁之战"));
     const costMult = isDongDiscount ? (CFG.passives?.dongZhuo?.recruitDiscount || 0.7) : 1.0;
@@ -565,8 +577,8 @@ window.onload = function() {
 
     // 绑定一键强制统一功能 (军政司)
     const settingsModal = document.getElementById("settingsModal");
-    const btnShowSettings = document.getElementById("btn_show_settings");
-    const btnCloseSettings = document.getElementById("btn_close_settings");
+    const btnShowSettings = document.getElementById("settingsBtn");
+    const btnCloseSettings = document.getElementById("closeSettings");
 
     if (btnShowSettings) {
         btnShowSettings.onclick = function(e) {

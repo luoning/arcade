@@ -1642,6 +1642,10 @@
       if (data) {
         if (data.type === 'UNLOCK_ACHIEVEMENT') {
           ArcadeAPI.unlock(data.gameId, data.achievementId);
+        } else if (data.type === 'exit_cabinet') {
+          // 游戏内「返回大厅」按钮:复用大厅既有退出流程
+          const exitBtn = document.getElementById('exitCabinetBtn');
+          if (exitBtn) exitBtn.click();
         }
       }
     });
