@@ -66,6 +66,14 @@ function initGame(scriptName) {
     gameState.stats.civilians = Math.max(0, (CFG.initialStats?.people || 1000000) - totalTroopCount(gameState.troops));
     gameState.stats.auxiliary = 0;
     syncPeople();
+    // 特种政令:玩家每局重置,AI 自动颁布满足条件的政令
+    gameState.specialEdicts = {};
+    Object.keys(gameState.aiTroops).forEach(unitName => {
+        const hasSpecial = gameState.aiTroops[unitName].some(t =>
+            window.MilitaryModel.getSpecialTroop(unitName, t.branch, t.armor, t.weapon, t.level)
+        );
+        if (hasSpecial) gameState.specialEdicts[unitName] = true;
+    });
 
     const initCash = CFG.initialStats?.cash || 4875231;
     const initMeans = CFG.initialStats?.means || 254;
@@ -331,8 +339,8 @@ function cityAction(type) {
         // 部众矩阵胜率结算
         const defTroops = getFactionTroops(cData.union);
         const battle = window.MilitaryModel.runBattleSimulation(
-            { troops: gameState.troops, cityValue: cData.value, engines: { chongche: 0, quanti: 0 } },
-            { troops: defTroops, cityValue: cData.value, engines: { chongche: 0, quanti: 0 } }
+            { troops: gameState.troops, cityValue: cData.value, engines: { chongche: 0, quanti: 0 }, faction: myLord },
+            { troops: defTroops, cityValue: cData.value, engines: { chongche: 0, quanti: 0 }, faction: cData.union }
         );
         let winRate = battle.winRate * (matrixCfg.attScale || 1) / (matrixCfg.defScale || 1);
         winRate = Math.min(95, Math.max(5, winRate));
@@ -434,7 +442,8 @@ function saveGame() {
         history: [ ...gameState.history ],
         troops: JSON.parse(JSON.stringify(gameState.troops || [])),
         aiTroops: JSON.parse(JSON.stringify(gameState.aiTroops || {})),
-        matrixConfig: gameState.matrixConfig ? { ...gameState.matrixConfig } : null
+        matrixConfig: gameState.matrixConfig ? { ...gameState.matrixConfig } : null,
+        specialEdicts: { ...(gameState.specialEdicts || {}) }
     };
     try {
         localStorage.setItem("autotk_save", JSON.stringify(serializedState));
@@ -480,6 +489,7 @@ function loadGame() {
         if (loadedState.matrixConfig) {
             gameState.matrixConfig = loadedState.matrixConfig;
         }
+        gameState.specialEdicts = loadedState.specialEdicts && typeof loadedState.specialEdicts === "object" ? loadedState.specialEdicts : {};
         // 兵农合一旧档兼容
         if (typeof gameState.stats.civilians !== "number") {
             gameState.stats.civilians = Math.max(0, (gameState.stats.people || 1000000) - totalTroopCount(gameState.troops));

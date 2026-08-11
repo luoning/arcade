@@ -14,6 +14,10 @@
   const nameEl = $('mName');
   const statsEl = $('mStats');
   const validEl = $('mValid');
+  const specialEl = $('mSpecial');
+  const edictBtn = $('mEdictBtn');
+
+  let currentLord = '';
 
   function fill(sel, entries) {
     sel.innerHTML = '';
@@ -57,6 +61,7 @@
     const doctrine = doctrineSel.value;
     const level = parseInt(levelSel.value, 10) || 1;
     const lord = typeof getPlayerLordName === 'function' ? getPlayerLordName() : '';
+    currentLord = lord;
 
     const valid = M.isValidCombo(branch, armor, weapon);
     const name = M.getUnitHistoricalName(branch, armor, weapon, doctrine, valid ? lord : 'none');
@@ -76,6 +81,23 @@
       nameEl.className = 'matrix-name';
     }
 
+    // 势力专属特种部队状态
+    const sp = valid ? M.getSpecialTroop(lord, branch, armor, weapon, level) : null;
+    if (sp) {
+      const cityOk = typeof isSpecialCityOk === 'function' ? isSpecialCityOk(lord, getOwnedCities(lord)) : true;
+      const edictOn = !!(gameState.specialEdicts && gameState.specialEdicts[lord]);
+      const unlocked = cityOk && edictOn;
+      specialEl.textContent = unlocked
+        ? '⚡ 特种启用:' + sp.name + ' (' + sp.desc + ')'
+        : '⚡ 特种候选:' + sp.name + ' — 需等级≥' + sp.levelMin + (sp.city ? ' · 占领陈留或都城' : '') + ' · 颁布政令';
+      specialEl.className = 'matrix-special' + (unlocked ? ' on' : '');
+      edictBtn.style.display = (!cityOk || edictOn) ? 'none' : 'inline-block';
+    } else {
+      specialEl.textContent = '';
+      specialEl.className = 'matrix-special';
+      edictBtn.style.display = 'none';
+    }
+
     // 保存当前推演配置,供后续战斗结算/编练系统(2.3/2.4)使用
     if (typeof gameState !== 'undefined') {
       gameState.matrixConfig = { branch, armor, weapon, doctrine, level };
@@ -84,6 +106,13 @@
 
   [branchSel, armorSel, weaponSel, doctrineSel, levelSel].forEach((sel) => {
     sel.addEventListener('change', updatePreview);
+  });
+
+  edictBtn.addEventListener('click', () => {
+    if (!currentLord) return;
+    gameState.specialEdicts = gameState.specialEdicts || {};
+    gameState.specialEdicts[currentLord] = true;
+    updatePreview();
   });
 
   initSelects();

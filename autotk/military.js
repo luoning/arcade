@@ -46,6 +46,15 @@
     CAV: [2, 4]
   };
 
+  // 5.5 势力专属特种部队(转换条件与特权)
+  // city: "陈留" 表示需占领【陈留】或本势力都城
+  const SPECIAL_TROOPS = [
+    { id: "huba", faction: "曹操", branch: "CAV", armor: "ARM_具装", weapon: "WEP_马槊", levelMin: 3, city: "陈留", name: "重装虎豹骑", attackMult: 2.0, desc: "野战强攻战力翻倍,破城不乱" },
+    { id: "baier", faction: "刘备", branch: "LNC", armor: "ARM_扎甲", weapon: "WEP_鋼铤", levelMin: 3, name: "白耳兵", defenseMult: 1.8, desc: "固守防御 +80%,防线不崩" },
+    { id: "daji", faction: "袁绍", branch: "LNC", armor: "ARM_扎甲", weapon: "WEP_劈山斧", levelMin: 3, name: "大戟士", pikeVsCav: 2.5, desc: "对攻方突骑 250% 克制阻滞" },
+    { id: "feijiang", faction: "吕布", branch: "CAV", armor: "ARM_LEATHER", weapon: "WEP_大黄弩", levelMin: 3, name: "并州飞将", attackMult: 1.5, desc: "骑射袭掠,强攻战力 +50%" }
+  ];
+
   // 6. 动态历史称谓生成引擎
   function getUnitHistoricalName(branch, armor, weapon, doctrine, faction) {
     if (faction === "曹操" && branch === "CAV" && armor === "ARM_具装" && weapon === "WEP_马槊") {
@@ -103,6 +112,15 @@
     return "役卒";
   }
 
+  // 查询某势力在该配置下是否可形成特种部队
+  function getSpecialTroop(faction, branch, armor, weapon, level) {
+    if (!faction) return null;
+    return SPECIAL_TROOPS.find(t =>
+      t.faction === faction && t.branch === branch &&
+      t.armor === armor && t.weapon === weapon && level >= t.levelMin
+    ) || null;
+  }
+
   // 7. 单兵战力计算
   function calculateSingleUnitStats(branchId, armorId, weaponId, doctrineId, level) {
     const branch = CORE_BRANCHES[branchId];
@@ -142,6 +160,12 @@
       const stats = calculateSingleUnitStats(t.branch, t.armor, t.weapon, t.doctrine, t.level);
       let troopPower = stats.attack * t.count;
 
+      // 特种部队特权:强攻加成
+      const sp = getSpecialTroop(attacker.faction, t.branch, t.armor, t.weapon, t.level);
+      if (sp && sp.attackMult) {
+        troopPower *= sp.attackMult;
+      }
+
       // 突骑冲锋加成
       if (t.branch === "CAV" && t.weapon === "WEP_马槊") {
         troopPower *= 1.6;
@@ -163,10 +187,17 @@
       const stats = calculateSingleUnitStats(t.branch, t.armor, t.weapon, t.doctrine, t.level);
       let troopPower = stats.defense * t.count;
 
+      const sp = getSpecialTroop(defender.faction, t.branch, t.armor, t.weapon, t.level);
+
       // 枪矛拒马克骑
       const hasAttackerCavalry = attacker.troops.some(at => at.branch === "CAV");
       if (t.branch === "LNC" && hasAttackerCavalry) {
-        troopPower *= 2.0;
+        troopPower *= (sp && sp.pikeVsCav) ? sp.pikeVsCav : 2.0;
+      }
+
+      // 特种部队特权:固守加成
+      if (sp && sp.defenseMult) {
+        troopPower *= sp.defenseMult;
       }
 
       // 固守战法加成
@@ -226,7 +257,9 @@
     WEAPON_SYSTEMS,
     TRAINING_DOCTRINES,
     BRANCH_LEVEL_RANGES,
+    SPECIAL_TROOPS,
     getUnitHistoricalName,
+    getSpecialTroop,
     calculateSingleUnitStats,
     runBattleSimulation,
     isValidArmorForBranch,

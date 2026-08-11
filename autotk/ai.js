@@ -111,8 +111,8 @@ function nextStep() {
         const atkTroops = getFactionTroops(targetUnit);
         const defTroops = getFactionTroops(defender);
         const battle = window.MilitaryModel.runBattleSimulation(
-            { troops: atkTroops, cityValue: gameState.cities[targetCity].value, engines: { chongche: 0, quanti: 0 } },
-            { troops: defTroops, cityValue: gameState.cities[targetCity].value, engines: { chongche: 0, quanti: 0 } }
+            { troops: atkTroops, cityValue: gameState.cities[targetCity].value, engines: { chongche: 0, quanti: 0 }, faction: targetUnit },
+            { troops: defTroops, cityValue: gameState.cities[targetCity].value, engines: { chongche: 0, quanti: 0 }, faction: defender }
         );
         let aiWinRate = battle.winRate * (matrixCfg.attScale || 1) / (matrixCfg.defScale || 1);
         aiWinRate = Math.min(95, Math.max(5, aiWinRate));
@@ -277,7 +277,8 @@ function nextStep() {
                 tacticRounds: 0, lordSkillCD: gameState.lordSkillCD, history: [...gameState.history],
                 troops: JSON.parse(JSON.stringify(gameState.troops || [])),
                 aiTroops: JSON.parse(JSON.stringify(gameState.aiTroops || {})),
-                matrixConfig: gameState.matrixConfig ? { ...gameState.matrixConfig } : null
+                matrixConfig: gameState.matrixConfig ? { ...gameState.matrixConfig } : null,
+                specialEdicts: { ...(gameState.specialEdicts || {}) }
             };
             localStorage.setItem("autotk_autosave", JSON.stringify(autoState));
             // 更新自动存档状态指示

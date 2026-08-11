@@ -516,6 +516,33 @@ body {
     color: #ff5370;
 }
 
+.matrix-special {
+    margin-top: 6px;
+    font-size: 0.64rem;
+    line-height: 1.45;
+    color: #ffd166;
+}
+
+.matrix-special.on {
+    color: #ffd166;
+    text-shadow: 0 0 8px rgba(255, 209, 102, 0.45);
+}
+
+.matrix-edict-btn {
+    margin-top: 6px;
+    padding: 5px 10px;
+    font-size: 0.66rem;
+    color: #1a0f00;
+    background: #ffd166;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.matrix-edict-btn:hover {
+    box-shadow: 0 0 10px rgba(255, 209, 102, 0.55);
+}
+
 .info-item {
     display: flex;
     justify-content: space-between;

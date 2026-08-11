@@ -28,7 +28,8 @@ let gameState = {
     playerLord: "刘备", // 玩家选择扮演的主公角色，默认刘备
     actionsLeft: 0, // 当前剩余可用委任数
     troops: [],      // 玩家部众矩阵编成 [{branch, armor, weapon, doctrine, level, count}]
-    aiTroops: {}     // AI 势力编成 { [union]: [...] }
+    aiTroops: {},    // AI 势力编成 { [union]: [...] }
+    specialEdicts: {} // 势力专属特种政令 { [faction]: true }
 };
 
 // 势力徽章、样式颜色与天命一统文案配置
@@ -190,6 +191,33 @@ function getBranchMinLevel(branch) {
 // 总人口 = 黔首 + 役夫 + 部众
 function syncPeople() {
     gameState.stats.people = (gameState.stats.civilians || 0) + (gameState.stats.auxiliary || 0) + totalTroopCount(gameState.troops);
+}
+
+// 特种部队是否可成形:配置匹配 + 等级 + 郡县(陈留或都城) + 专属政令
+function isSpecialUnlocked(faction, branch, armor, weapon, level, ownedCities) {
+    const sp = window.MilitaryModel ? window.MilitaryModel.getSpecialTroop(faction, branch, armor, weapon, level) : null;
+    if (!sp) return false;
+    if (sp.city === "陈留") {
+        const cities = ownedCities || [];
+        const activeUnits = (typeof scriptUnits !== "undefined" && gameState && gameState.script) ? scriptUnits[gameState.script] : (typeof scriptUnits !== "undefined" ? scriptUnits : {});
+        const home = activeUnits[faction] ? activeUnits[faction].home?.[0] : null;
+        const homeOk = home ? cities.includes(home) : false;
+        const chenliuOk = (typeof cityConnections !== "undefined" && cityConnections["陈留"]) ? cities.includes("陈留") : false;
+        if (!homeOk && !chenliuOk) return false;
+    }
+    return !!(gameState.specialEdicts && gameState.specialEdicts[faction]);
+}
+
+// 特种部队郡县条件是否满足(供面板提示用)
+function isSpecialCityOk(faction, ownedCities) {
+    const sp = window.MilitaryModel ? window.MilitaryModel.SPECIAL_TROOPS.find(t => t.faction === faction && t.city) : null;
+    if (!sp) return true;
+    const cities = ownedCities || [];
+    const activeUnits = (typeof scriptUnits !== "undefined" && gameState && gameState.script) ? scriptUnits[gameState.script] : (typeof scriptUnits !== "undefined" ? scriptUnits : {});
+    const home = activeUnits[faction] ? activeUnits[faction].home?.[0] : null;
+    const homeOk = home ? cities.includes(home) : false;
+    const chenliuOk = (typeof cityConnections !== "undefined" && cityConnections["陈留"]) ? cities.includes("陈留") : false;
+    return homeOk || chenliuOk;
 }
 
 // ==========================================
