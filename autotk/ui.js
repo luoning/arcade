@@ -252,7 +252,7 @@ function updateTacticsUI() {
     const count = document.getElementById("cardCount");
     if (!list || !count) return;
 
-    count.textContent = `(${gameState.cards.length}/3)`;
+    count.textContent = `(${gameState.cards.length}/${CFG.autoSave?.maxCards || 3})`;
 
     const isCooling = gameState.lordSkillCD > 0;
     let cardSkillHTML = "";

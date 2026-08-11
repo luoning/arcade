@@ -128,7 +128,7 @@ function applyTactic(cityName) {
         const myCities = getOwnedCities(myLord);
         const neighbours = getNeighbours(myCities);
         if (!neighbours.includes(cityName)) {
-            addLog("施法失败", `【${config.name}】必须施放在与我方接壤 of 敌军关口！`, "system");
+            addLog("施法失败", `【${config.name}】必须施放在与我方接壤的敌军关口！`, "system");
             return false;
         }
     }

@@ -81,10 +81,9 @@ const citySizes = {
     "梓潼": "small", "汉中": "small", "江州": "small", "永安": "small", "建宁": "small"
 };
 
-// 根据城市规模与状态获取对应像素画图标路径
-function getCityIcon(cityName, cityData, isCapital) {
-    let size = "small";
-  return `assets/city_${size}_normal.webp`;
+// 城市像素画图标:当前仅交付 small 档资源,统一引用;medium/large 档为后续视觉资源工作项
+function getCityIcon() {
+  return "assets/city_small_normal.webp";
 }
 
 // 绝对定位 2D 渲染/更新地图关卡
@@ -166,9 +165,9 @@ function renderMap() {
                 if (factionEl.textContent !== newBadgeText) factionEl.textContent = newBadgeText;
             }
             const badgesEl = document.getElementById(`${cityName}_badges`);
-            if (badgesEl && badgesEl.getAttribute("data-badges-key") !== badgesHTML) {
+            if (badgesEl && badgesEl.getAttribute("data-badges-key") !== encodeURIComponent(badgesHTML)) {
                 badgesEl.innerHTML = badgesHTML;
-                badgesEl.setAttribute("data-badges-key", badgesHTML);
+                badgesEl.setAttribute("data-badges-key", encodeURIComponent(badgesHTML));
             }
             const ownerEl = document.getElementById(`${cityName}_owner`);
             if (ownerEl && ownerEl.textContent !== cityData.union) {
@@ -197,7 +196,7 @@ function renderMap() {
                     <div class="city-faction-badge ${role.color}" id="${cityName}_faction">${role.logo || cityData.union[0]}</div>
                     <span class="prompt-box">
                         <strong>${cityName}</strong> - 归属: <span id="${cityName}_owner">${cityData.union}</span>
-                        <div class="main73">
+                        <div>
                             <div id="${cityName}_content" data-content-key="${cityData.value}-${cityData.isWar}-${cityData.avoidWarTurns}" style="width:100%; padding:5px 0;">
                                 状态: <span style="color:#66fcf1;">${statusTexts.join(" / ")}</span><br/>
                                 繁荣度: ${cityData.value} <br/>

@@ -183,28 +183,6 @@ body {
     z-index: 10;
 }
 
-/* 基础发光连线 */
-.normal-line {
-    stroke: rgba(102, 252, 241, 0.16);
-    stroke-width: 1.5px;
-    transition: stroke 0.3s;
-}
-
-/* 战区火光闪烁连线 */
-.war-line {
-    stroke: #ff4e50;
-    stroke-width: 2.2px;
-    stroke-dasharray: 4 4;
-    animation: dash 1s linear infinite;
-    filter: drop-shadow(0 0 3px #ff4e50);
-}
-
-@keyframes dash {
-    to {
-        stroke-dashoffset: -20;
-    }
-}
-
 /* 城市关卡包裹节点 - 绝对定位 */
 .city-wrapper {
     position: absolute;
