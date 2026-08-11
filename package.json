@@ -4,7 +4,7 @@
   "private": true,
   "description": "赛博霓虹街机电玩城 — 纯前端静态街机游戏大厅",
   "scripts": {
-    "check": "node scripts/check-js.mjs",
+    "check": "node scripts/check-js.mjs && node scripts/check-data.mjs",
     "serve": "python -m http.server 8765 --bind 127.0.0.1",
     "smoke": "node scripts/smoke-games.mjs"
   }
