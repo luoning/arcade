@@ -74,24 +74,28 @@
       if (doctrine === "DOC_OFFENSIVE") return "先登锐士";
       if (armor === "ARM_扎甲" && weapon === "WEP_劈山斧") return "重甲破阵士";
       if (armor === "ARM_扎甲") return "扎甲先锋";
-      if (weapon === "WEP_劈山斧") return "白刃解烦卫";
-      return "环首刀手";
+      if (armor === "ARM_LEATHER" && weapon === "WEP_劈山斧") return "白刃解烦卫";
+      if (armor === "ARM_LEATHER") return "环首刀手";
+      return "轻装刀手";
     }
     if (branch === "LNC") {
       if (doctrine === "DOC_DEFENSIVE") return "牙门御寇卫";
       if (weapon === "WEP_鋼铤") return "百炼破甲士";
       if (weapon === "WEP_劈山斧") return "积弩戟盾兵";
       if (armor === "ARM_扎甲") return "持戟甲卫";
+      if (armor === "ARM_NONE") return "持矛役从";
       return "列阵矛士";
     }
     if (branch === "RNG") {
       if (weapon === "WEP_大黄弩") return "大黄弩士";
       if (weapon === "WEP_连弩") return "元戎弩卫";
       if (armor === "ARM_扎甲") return "扎甲控弦士";
+      if (armor === "ARM_NONE") return "散地弓手";
       return "控弦弩手";
     }
     if (branch === "CAV") {
       if (doctrine === "DOC_SKIRMISH") return "并州飞骑";
+      if (weapon === "WEP_马槊" && armor === "ARM_具装") return "重装虎豹骑";
       if (weapon === "WEP_马槊" && armor === "ARM_扎甲") return "槊血铁骑";
       if (armor === "ARM_NONE") return "游侠突骑";
       return "轻装骁骑";
