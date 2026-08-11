@@ -552,6 +552,7 @@ function spawnMatchExplosion(x, y, color) {
 // --- 渲染引擎 ---
 
 function draw() {
+  if (board.length === 0) return; // 未开局时跳过棋盘渲染
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   
   // 1. 渲染背景装饰网格
