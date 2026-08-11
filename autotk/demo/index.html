@@ -277,7 +277,11 @@
         </div>
     </div>
 
-    <script src="military_model.js"></script>
+<script src="../military.js"></script>
+<script>
+  // 沙盘沿用旧全局调用名,从正式模块解构
+  const { CORE_BRANCHES, ARMOR_CLASSES, WEAPON_SYSTEMS, TRAINING_DOCTRINES, getUnitHistoricalName, calculateSingleUnitStats, runBattleSimulation } = window.MilitaryModel;
+</script>
     <script>
         function updatePreviews() {
             // A. 攻方预览
