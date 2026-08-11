@@ -6,6 +6,7 @@
   "scripts": {
     "check": "node scripts/check-js.mjs && node scripts/check-data.mjs",
     "serve": "python -m http.server 8765 --bind 127.0.0.1",
-    "smoke": "node scripts/smoke-games.mjs"
+    "smoke": "node scripts/smoke-games.mjs",
+    "test:autotk": "node scripts/autotk-test.mjs"
   }
 }
