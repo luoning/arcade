@@ -278,7 +278,7 @@ const LORD_STRATEGY_CONFIG = {
                 const stealVal = Math.min(cData.value, CFG.lordSkills?.hanXianDi?.stealValue || 5000);
                 cData.value -= stealVal;
                 // 均分到玩家拥有的城市中
-                const myCities = getOwnedCities("刘备");
+                const myCities = getOwnedCities(getPlayerLordName());
                 if (myCities.length > 0) {
                     const addPerCity = Math.floor(stealVal / myCities.length);
                     myCities.forEach(c => {
@@ -314,7 +314,7 @@ const LORD_STRATEGY_CONFIG = {
     },
     "曹操": {
         name: "绝地反击",
-        desc: "被动常驻：坚防御敌。被动御敌时，我军抵御成功率提升，且每次成功防守都会激发起军心，获得 10,000 资金与 50,000 粮食补给。",
+        desc: "被动常驻：坚防御敌。防守结算时全军防御战力提升 35%。",
         type: "passive"
     },
     "董卓": {

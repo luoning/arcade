@@ -6,12 +6,10 @@ const TACTICS_CONFIG = {
         costText: "💰 30万",
         type: "self",
         costCheck: () => {
-            const factor = (gameState.script === "官渡之战") ? 1.2 : 1.0; // 模拟袁绍的名门限制(如果是袁绍剧本或玩家是袁绍)
-            return gameState.stats.cash >= (300000 * factor);
+            return gameState.stats.cash >= ((CFG.tactics?.kongcheng?.cashCost || 300000) * tacticCostFactor());
         },
         costPay: () => {
-            const factor = (gameState.script === "官渡之战") ? 1.2 : 1.0;
-            gameState.stats.cash -= Math.floor(300000 * factor);
+            gameState.stats.cash -= Math.floor((CFG.tactics?.kongcheng?.cashCost || 300000) * tacticCostFactor());
         }
     },
     "huoshao": {
@@ -20,13 +18,13 @@ const TACTICS_CONFIG = {
         costText: "💰 50万 + 🌾 10万",
         type: "enemy",
         costCheck: () => {
-            const factor = (gameState.script === "官渡之战") ? 1.2 : 1.0;
-            return gameState.stats.cash >= (500000 * factor) && gameState.stats.food >= (100000 * factor);
+            const factor = tacticCostFactor();
+            return gameState.stats.cash >= ((CFG.tactics?.huoshao?.cashCost || 500000) * factor) && gameState.stats.food >= ((CFG.tactics?.huoshao?.foodCost || 100000) * factor);
         },
         costPay: () => {
-            const factor = (gameState.script === "官渡之战") ? 1.2 : 1.0;
-            gameState.stats.cash -= Math.floor(500000 * factor);
-            gameState.stats.food -= Math.floor(100000 * factor);
+            const factor = tacticCostFactor();
+            gameState.stats.cash -= Math.floor((CFG.tactics?.huoshao?.cashCost || 500000) * factor);
+            gameState.stats.food -= Math.floor((CFG.tactics?.huoshao?.foodCost || 100000) * factor);
         }
     },
     "dongfeng": {
@@ -35,12 +33,10 @@ const TACTICS_CONFIG = {
         costText: "💎 5个珍宝",
         type: "self",
         costCheck: () => {
-            const factor = (gameState.script === "官渡之战") ? 1.2 : 1.0;
-            return gameState.stats.means >= Math.ceil(5 * factor);
+            return gameState.stats.means >= Math.ceil((CFG.tactics?.dongfeng?.meansCost || 5) * tacticCostFactor());
         },
         costPay: () => {
-            const factor = (gameState.script === "官渡之战") ? 1.2 : 1.0;
-            gameState.stats.means -= Math.ceil(5 * factor);
+            gameState.stats.means -= Math.ceil((CFG.tactics?.dongfeng?.meansCost || 5) * tacticCostFactor());
         }
     },
     "lianhuan": {
@@ -49,15 +45,20 @@ const TACTICS_CONFIG = {
         costText: "💎 8个珍宝",
         type: "enemy_reachable",
         costCheck: () => {
-            const factor = (gameState.script === "官渡之战") ? 1.2 : 1.0;
-            return gameState.stats.means >= Math.ceil(8 * factor);
+            return gameState.stats.means >= Math.ceil((CFG.tactics?.lianhuan?.meansCost || 8) * tacticCostFactor());
         },
         costPay: () => {
-            const factor = (gameState.script === "官渡之战") ? 1.2 : 1.0;
-            gameState.stats.means -= Math.ceil(8 * factor);
+            gameState.stats.means -= Math.ceil((CFG.tactics?.lianhuan?.meansCost || 8) * tacticCostFactor());
         }
     }
 };
+
+// 计策消耗系数:袁绍被动【名门号令】使所有锦囊消耗 +20%
+function tacticCostFactor() {
+    return getPlayerLordName() === "袁绍"
+        ? (CFG.passives?.yuanShao?.tacticCostPenalty || 1.2)
+        : 1.0;
+}
 
 // 定时抽取随机锦囊卡牌
 function drawRandomCard() {

@@ -152,8 +152,8 @@ function cityAction(type) {
         return;
     }
 
-    // 董卓被动【穷兵黩武】减免因子
-    const isDongDiscount = (pLord === "董卓" || (pLord === "刘备" && gameState.script === "赤壁之战"));
+    // 董卓被动【穷兵黩武】减免因子(仅董卓势力生效)
+    const isDongDiscount = (pLord === "董卓");
     const costMult = isDongDiscount ? (CFG.passives?.dongZhuo?.recruitDiscount || 0.7) : 1.0;
 
     const rc = CFG.recruitment;

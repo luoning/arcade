@@ -55,6 +55,11 @@
     { id: "feijiang", faction: "吕布", branch: "CAV", armor: "ARM_LEATHER", weapon: "WEP_大黄弩", levelMin: 3, name: "并州飞将", attackMult: 1.5, desc: "骑射袭掠,强攻战力 +50%" }
   ];
 
+  // 5.6 势力被动战斗加成(绝地反击等)
+  const FACTION_PASSIVES = {
+    "曹操": { defenseMult: 1.35 } // 绝地反击:守城防御战力 +35%
+  };
+
   // 6. 动态历史称谓生成引擎
   function getUnitHistoricalName(branch, armor, weapon, doctrine, faction) {
     if (faction === "曹操" && branch === "CAV" && armor === "ARM_具装" && weapon === "WEP_马槊") {
@@ -220,6 +225,11 @@
       defPower *= 1.1;
     }
 
+    // 势力被动:曹操【绝地反击】守城防御战力提升
+    if (defender.faction && FACTION_PASSIVES[defender.faction]) {
+      defPower *= FACTION_PASSIVES[defender.faction].defenseMult || 1;
+    }
+
     let winRate = (attPower / (attPower + defPower)) * 100;
     if (isNaN(winRate)) winRate = 50;
     winRate = Math.min(95, Math.max(5, winRate));
@@ -258,6 +268,7 @@
     TRAINING_DOCTRINES,
     BRANCH_LEVEL_RANGES,
     SPECIAL_TROOPS,
+    FACTION_PASSIVES,
     getUnitHistoricalName,
     getSpecialTroop,
     calculateSingleUnitStats,
