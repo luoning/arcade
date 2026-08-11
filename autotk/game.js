@@ -679,9 +679,10 @@ window.onload = function() {
                 
                 // 袁绍被动开局奖励
                 if (newLord === "袁绍") {
-                    gameState.stats.cash += 200000;
-                    gameState.stats.means += 5;
-                    addLog("袁绍", "【名门号令】袁氏四世三公，开局获得额外 20万 资金与 5 个珍宝！", "victory");
+                    const yBonus = CFG.yuanShaoBonus || {};
+                    gameState.stats.cash += (yBonus.cash || 200000);
+                    gameState.stats.means += (yBonus.means || 5);
+                    addLog("袁绍", `【名门号令】袁氏四世三公，开局获得额外 ${(yBonus.cash || 200000) / 10000}万 资金与 ${yBonus.means || 5} 个珍宝！`, "victory");
                 }
 
                 // 重建主公按钮激活样式

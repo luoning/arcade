@@ -126,21 +126,11 @@ const GAME_CONFIG = {
     combat: {
         // 玩家攻城
         playerAttack: {
-            cavalryRequired: 30,
-            cashCost: 500000,
-            baseSuccessRate: 0.75
+            cashCost: 500000
         },
         // AI 攻城
         aiAttack: {
-            baseSuccessRate: 0.55,
-            aggressionRate: 0.65,    // AI 选择攻击的概率
-            liuBiaoAvoidRate: 0.75   // 刘表避战概率
-        },
-        // 防御
-        defense: {
-            baseShieldRate: 0.3,     // 虎贲防御基础成功率
-            caoCaoShieldRate: 0.6,   // 曹操被动防御成功率
-            shieldMin: 100           // 触发防御所需最低虎贲数
+            aggressionRate: 0.65    // AI 选择攻击的概率
         },
         // 部众矩阵结算系数
         matrix: {
@@ -153,16 +143,7 @@ const GAME_CONFIG = {
             lossDefMax: 0.25,        // 守方战损比例上限
             trainAmountScale: 1.0    // 编练数量缩放
         },
-        // 曹操被动奖励
-        caoCaoDefenseReward: {
-            cash: 10000,
-            food: 50000
-        },
-        // 战后损耗
-        postDefense: {
-            shieldLossMin: 10,
-            shieldLossMax: 30
-        },
+        // 战后人口/兵力象征损耗
         postFailedAttack: {
             peopleLossMin: 50,
             peopleLossMax: 200,
@@ -219,15 +200,10 @@ const GAME_CONFIG = {
             decayInterval: 5,
             decayRate: 0.97
         },
-        caoCao: {
-            defenseRateBonus: 0.6
-        },
         siMaYan: {
             noRetreatLoss: true
         },
         yuanShao: {
-            initialCashBonus: 200000,
-            initialMeansBonus: 5,
             tacticCostPenalty: 1.2   // 计策消耗增加 20%
         },
         liuBiao: {
@@ -265,10 +241,6 @@ const GAME_CONFIG = {
             meansCost: 8,
             lianhuanTurns: 4,        // 实质 3 回合
             type: "enemy_reachable"
-        },
-        // 剧本特殊倍率
-        scriptMultiplier: {
-            guandu: 1.2              // 官渡之战计策消耗 +20%
         }
     },
 
@@ -337,18 +309,6 @@ const GAME_CONFIG = {
         step: 0.08
     },
 
-    // ------------------------------------------
-    // 16. 音效
-    // ------------------------------------------
-    sfx: {
-        volume: 0.18,
-        war: { freq1: 180, freq2: 140, type: "sawtooth", dur1: 80, dur2: 120, vol: 0.22 },
-        victory: { freqs: [523, 659, 784], type: "square", dur: 80 },
-        unify: { freqs: [392, 523, 659, 784, 1047], type: "square", dur: 200, vol: 0.25 },
-        card: { freqs: [880, 1047], type: "sine", dur: 60, vol: 0.12 },
-        save: { freqs: [440, 660], type: "sine", dur: 60, vol: 0.10 },
-        tactic: { freqs: [600, 400], type: "sawtooth", dur: 50, vol: 0.14 }
-    }
 };
 
 // 兼容旧代码：将配置挂载到 window
