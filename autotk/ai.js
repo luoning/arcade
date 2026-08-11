@@ -241,7 +241,8 @@ function nextStep() {
         });
     }
 
-    gameState.stats.people += (change.people || 0);
+    // 人口增减计入黔首(兵农合一)
+    gameState.stats.civilians = Math.max(0, (gameState.stats.civilians || 0) + (change.people || 0));
     gameState.stats.avator += (change.avator || 0);
     gameState.stats.army_shield += (change.army_shield || 0);
     gameState.stats.army_cavalry += (change.army_cavalry || 0);
@@ -249,6 +250,10 @@ function nextStep() {
     gameState.stats.cash += (change.cash || 0);
     gameState.stats.food += (change.food || 0);
     gameState.stats.means += (change.means || 0);
+
+    // 黔首自然增长(按玩家控制城池规模)
+    gameState.stats.civilians += getOwnedCities(getPlayerLordName()).length * randInt(200, 800);
+    syncPeople();
 
     const currentConns = cityConnections[gameState.cityNow]?.connect || ["新野"];
     gameState.cityNow = randChoice(currentConns);

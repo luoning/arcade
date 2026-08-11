@@ -181,6 +181,17 @@ function syncArmyStats() {
     gameState.stats.army_cavalry = t.filter(x => x.branch === "CAV").reduce((s, x) => s + (x.count || 0), 0);
 }
 
+// 兵科最低等级(简拔一阶新卒用)
+function getBranchMinLevel(branch) {
+    const range = window.MilitaryModel ? window.MilitaryModel.getBranchLevelRange(branch) : [1, 1];
+    return (range || [1, 1])[0];
+}
+
+// 总人口 = 黔首 + 役夫 + 部众
+function syncPeople() {
+    gameState.stats.people = (gameState.stats.civilians || 0) + (gameState.stats.auxiliary || 0) + totalTroopCount(gameState.troops);
+}
+
 // ==========================================
 // 👑 剧本主公特有策略技能设计与配置 (精简三国杀逻辑)
 // ==========================================

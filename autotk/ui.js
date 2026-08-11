@@ -71,22 +71,24 @@ function updateBarracksUI() {
 
     const troops = gameState.troops || [];
     if (!troops.length) {
-        list.innerHTML = `<div style="font-size:0.65rem; color:#777; line-height:1.5; padding:4px 0;">
-            暂无部众编成，请在下方「部众矩阵」面板配置模板，或在城池面板编练部队。
-        </div>`;
+        list.innerHTML = `<div class="info-item spec-barrack" style="border-left-color:#fee440;"><span>👥 黔首</span><strong>${gameState.stats.civilians || 0}</strong></div>
+            <div class="info-item spec-barrack" style="border-left-color:#9d4edd;"><span>⛏️ 役夫</span><strong>${gameState.stats.auxiliary || 0}</strong></div>
+            <div style="font-size:0.65rem; color:#777; line-height:1.5; padding:4px 0;">
+                暂无部众编成，请先【征发徭役】，再在城池面板【简拔建制】。
+            </div>`;
         return;
     }
 
     const pLord = getPlayerLordName();
-    list.innerHTML = troops.map(t => {
+    const rosterHTML = troops.map(t => {
         const name = window.MilitaryModel.getUnitHistoricalName(t.branch, t.armor, t.weapon, t.doctrine, pLord);
-        return `
-            <div class="info-item spec-barrack">
-                <span>⚔️ ${name}</span>
-                <strong>${t.count} 名</strong>
-            </div>
-        `;
+        return `<div class="info-item spec-barrack"><span>⚔️ ${name}</span><strong>${t.count} 名</strong></div>`;
     }).join("");
+    list.innerHTML = `
+        <div class="info-item spec-barrack" style="border-left-color:#fee440;"><span>👥 黔首</span><strong>${gameState.stats.civilians || 0}</strong></div>
+        <div class="info-item spec-barrack" style="border-left-color:#9d4edd;"><span>⛏️ 役夫</span><strong>${gameState.stats.auxiliary || 0}</strong></div>
+        ${rosterHTML}
+    `;
 }
 
 // 刷新【右侧停靠式城池微操面板】UI
@@ -159,23 +161,16 @@ function updateSelectedCityUI() {
     const actionSuffix = isNoActions ? " (委任点不足)" : "";
 
     if (isMine) {
-        // 董卓被动【穷兵黩武】30% 减免字面量提示
-        const showDongDiscount = (pLord === "董卓");
-        const recruitShieldCost = showDongDiscount ? "💰10.5万/🌾3.5万" : "💰15万/🌾5万";
-        const recruitSpearCost = showDongDiscount ? "💰5.6万/🌾2.1万" : "💰8万/🌾3万";
-        const recruitCavalryCost = showDongDiscount ? "💰17.5万/🌾8.4万" : "💰25万/🌾12万";
-
         const btnClass = `b-action-btn cbtn-recruit${isNoActions ? ' disabled' : ''}`;
         const econClass = `b-action-btn cbtn-econ${isNoActions ? ' disabled' : ''}`;
         const disabledAttr = isNoActions ? 'disabled' : '';
 
         actionsHTML = `
             <div class="docked-actions">
-                <button class="${btnClass}" ${disabledAttr} onclick="cityAction('recruit_shield')">🛡️ 招募虎贲军 (${recruitShieldCost})${actionSuffix}</button>
-                <button class="${btnClass}" ${disabledAttr} onclick="cityAction('recruit_spear')">🔱 招募长枪兵 (${recruitSpearCost})${actionSuffix}</button>
-                <button class="${btnClass}" ${disabledAttr} onclick="cityAction('recruit_cavalry')">🐘 招募南蛮象兵 (${recruitCavalryCost})${actionSuffix}</button>
-                <button class="${btnClass}" ${disabledAttr} onclick="cityAction('train_matrix')">⚙️ 按矩阵模板编练${actionSuffix}</button>
-                <button class="${econClass}" ${disabledAttr} onclick="cityAction('farm')">🌾 屯田灌溉 (💰5万)${actionSuffix}</button>
+                <button class="${btnClass}" ${disabledAttr} onclick="cityAction('levy')">👥 征发徭役 (💰2万→5000役夫)${actionSuffix}</button>
+                <button class="${btnClass}" ${disabledAttr} onclick="cityAction('train_matrix')">⚙️ 简拔建制 (按矩阵模板)${actionSuffix}</button>
+                <button class="${btnClass}" ${disabledAttr} onclick="cityAction('demob')">🪖 解甲归田 (裁500→役夫)${actionSuffix}</button>
+                <button class="${econClass}" ${disabledAttr} onclick="cityAction('farm')">🌾 屯田灌溉 (💰5万+2000役夫)${actionSuffix}</button>
             </div>
         `;
     } else {

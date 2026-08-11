@@ -108,7 +108,15 @@ const GAME_CONFIG = {
         farm: {
             cashCost: 50000,
             valueGain: 12000,
-            foodGain: 300000
+            foodGain: 300000,
+            auxiliaryCost: 2000      // 兴修基建所需役夫
+        },
+        levy: {
+            amount: 5000,            // 每次征发徭役:黔首 -> 役夫
+            cashCost: 20000
+        },
+        demob: {
+            amount: 500              // 每次解甲归田裁撤上限:部众 -> 役夫
         }
     },
 

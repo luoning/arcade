@@ -62,6 +62,10 @@ function initGame(scriptName) {
         }
     });
     syncArmyStats();
+    // 兵农合一:初始黔首 = 总人口 - 部众,役夫从零起征
+    gameState.stats.civilians = Math.max(0, (CFG.initialStats?.people || 1000000) - totalTroopCount(gameState.troops));
+    gameState.stats.auxiliary = 0;
+    syncPeople();
 
     const initCash = CFG.initialStats?.cash || 4875231;
     const initMeans = CFG.initialStats?.means || 254;
@@ -137,50 +141,71 @@ function cityAction(type) {
     if (type === "recruit_shield") {
         const cashCost = Math.floor((rc?.shield?.cash || 150000) * costMult);
         const foodCost = Math.floor((rc?.shield?.food || 50000) * costMult);
+        const amount = rc?.shield?.amount || 100;
+        if ((gameState.stats.auxiliary || 0) < amount) {
+            addLog("募兵失败", `役夫不足（需 ${amount} 名役夫简拔），请先【征发徭役】！`, "system");
+            return;
+        }
         if (gameState.stats.cash < cashCost || gameState.stats.food < foodCost) {
             addLog("募兵失败", `国库资金（需${cashCost/10000}万）或粮草（需${foodCost/10000}万）不足！`, "system");
             return;
         }
         gameState.stats.cash -= cashCost;
         gameState.stats.food -= foodCost;
-        mergeTroops(gameState.troops, { branch: rc?.shield?.branch || "SWD", armor: "ARM_LEATHER", weapon: "WEP_STANDARD", doctrine: "DOC_STANDARD", level: 1, count: rc?.shield?.amount || 100 });
+        gameState.stats.auxiliary -= amount;
+        mergeTroops(gameState.troops, { branch: rc?.shield?.branch || "SWD", armor: "ARM_LEATHER", weapon: "WEP_STANDARD", doctrine: "DOC_STANDARD", level: 1, count: amount });
         syncArmyStats();
+        syncPeople();
         cData.value += (rc?.shield?.valueGain || 3000);
         gameState.actionsLeft--;
-        addLog("增兵布守", `在【${cName}】征发钱粮，编练招募了 ${rc?.shield?.amount || 100} 名重装【虎贲军】驻防！`, "econ");
-        renderStats({ cash: -cashCost, food: -foodCost, army_shield: rc?.shield?.amount || 100 });
+        addLog("增兵布守", `在【${cName}】简拔役夫，编练了 ${amount} 名【虎贲军】驻防！`, "econ");
+        renderStats({ cash: -cashCost, food: -foodCost, army_shield: amount });
 
     } else if (type === "recruit_spear") {
         const cashCost = Math.floor((rc?.spear?.cash || 80000) * costMult);
         const foodCost = Math.floor((rc?.spear?.food || 30000) * costMult);
+        const amount = rc?.spear?.amount || 100;
+        if ((gameState.stats.auxiliary || 0) < amount) {
+            addLog("募兵失败", `役夫不足（需 ${amount} 名役夫简拔），请先【征发徭役】！`, "system");
+            return;
+        }
         if (gameState.stats.cash < cashCost || gameState.stats.food < foodCost) {
             addLog("募兵失败", `国库资金（需${cashCost/10000}万）或粮草（需${foodCost/10000}万）不足！`, "system");
             return;
         }
         gameState.stats.cash -= cashCost;
         gameState.stats.food -= foodCost;
-        mergeTroops(gameState.troops, { branch: rc?.spear?.branch || "LNC", armor: "ARM_LEATHER", weapon: "WEP_STANDARD", doctrine: "DOC_STANDARD", level: 1, count: rc?.spear?.amount || 100 });
+        gameState.stats.auxiliary -= amount;
+        mergeTroops(gameState.troops, { branch: rc?.spear?.branch || "LNC", armor: "ARM_LEATHER", weapon: "WEP_STANDARD", doctrine: "DOC_STANDARD", level: 1, count: amount });
         syncArmyStats();
+        syncPeople();
         cData.value += (rc?.spear?.valueGain || 1500);
         gameState.actionsLeft--;
-        addLog("增兵布守", `在【${cName}】募民兵，编训了 ${rc?.spear?.amount || 100} 名【精锐长枪兵】！`, "econ");
-        renderStats({ cash: -cashCost, food: -foodCost, army_spear: rc?.spear?.amount || 100 });
+        addLog("增兵布守", `在【${cName}】简拔役夫，编训了 ${amount} 名【精锐长枪兵】！`, "econ");
+        renderStats({ cash: -cashCost, food: -foodCost, army_spear: amount });
 
     } else if (type === "recruit_cavalry") {
         const cashCost = Math.floor((rc?.cavalry?.cash || 250000) * costMult);
         const foodCost = Math.floor((rc?.cavalry?.food || 120000) * costMult);
+        const amount = rc?.cavalry?.amount || 50;
+        if ((gameState.stats.auxiliary || 0) < amount) {
+            addLog("募兵失败", `役夫不足（需 ${amount} 名役夫简拔），请先【征发徭役】！`, "system");
+            return;
+        }
         if (gameState.stats.cash < cashCost || gameState.stats.food < foodCost) {
             addLog("募兵失败", `招募野象装甲兵费高，资金（需${cashCost/10000}万）或粮草（需${foodCost/10000}万）不足！`, "system");
             return;
         }
         gameState.stats.cash -= cashCost;
         gameState.stats.food -= foodCost;
-        mergeTroops(gameState.troops, { branch: rc?.cavalry?.branch || "CAV", armor: "ARM_LEATHER", weapon: "WEP_STANDARD", doctrine: "DOC_STANDARD", level: 2, count: rc?.cavalry?.amount || 50 });
+        gameState.stats.auxiliary -= amount;
+        mergeTroops(gameState.troops, { branch: rc?.cavalry?.branch || "CAV", armor: "ARM_LEATHER", weapon: "WEP_STANDARD", doctrine: "DOC_STANDARD", level: 2, count: amount });
         syncArmyStats();
+        syncPeople();
         cData.value += (rc?.cavalry?.valueGain || 5000);
         gameState.actionsLeft--;
-        addLog("巨兽营房", `在【${cName}】重金引进象群，训练了 ${rc?.cavalry?.amount || 50} 名重装【南蛮象兵】！`, "victory");
-        renderStats({ cash: -cashCost, food: -foodCost, army_cavalry: rc?.cavalry?.amount || 50 });
+        addLog("巨兽营房", `在【${cName}】简拔役夫，训练了 ${amount} 名重装【南蛮象兵】！`, "victory");
+        renderStats({ cash: -cashCost, food: -foodCost, army_cavalry: amount });
 
     } else if (type === "train_matrix") {
         // 按部众矩阵面板当前模板编练
@@ -189,33 +214,91 @@ function cityAction(type) {
         const branchCfg = rc?.[branchKey] || {};
         const cashCost = Math.floor((branchCfg.cash || 80000) * costMult);
         const foodCost = Math.floor((branchCfg.food || 30000) * costMult);
+        const amount = Math.floor((branchCfg.amount || 100) * (CFG.combat?.matrix?.trainAmountScale || 1));
+        if ((gameState.stats.auxiliary || 0) < amount) {
+            addLog("简拔失败", `役夫不足（需 ${amount} 名役夫简拔），请先【征发徭役】！`, "system");
+            return;
+        }
         if (gameState.stats.cash < cashCost || gameState.stats.food < foodCost) {
             addLog("编练失败", `国库资金（需${cashCost/10000}万）或粮草（需${foodCost/10000}万）不足！`, "system");
             return;
         }
-        const amount = Math.floor((branchCfg.amount || 100) * (CFG.combat?.matrix?.trainAmountScale || 1));
         gameState.stats.cash -= cashCost;
         gameState.stats.food -= foodCost;
-        mergeTroops(gameState.troops, { ...cfg, count: amount });
+        gameState.stats.auxiliary -= amount;
+        // 简拔建制产出一阶新卒(等级取兵科下限)
+        mergeTroops(gameState.troops, { ...cfg, level: getBranchMinLevel(cfg.branch), count: amount });
         syncArmyStats();
+        syncPeople();
         cData.value += (branchCfg.valueGain || 1500);
         gameState.actionsLeft--;
         const mName = window.MilitaryModel.getUnitHistoricalName(cfg.branch, cfg.armor, cfg.weapon, cfg.doctrine, pLord);
         const changeField = cfg.branch === "SWD" ? "army_shield" : (cfg.branch === "CAV" ? "army_cavalry" : "army_spear");
-        addLog("编练部众", `在【${cName}】按部众矩阵编练 ${amount} 名【${mName}】，充实军备！`, "econ");
+        addLog("简拔建制", `在【${cName}】简拔 ${amount} 名役夫，按矩阵建制编练为【${mName}】！`, "econ");
         renderStats({ cash: -cashCost, food: -foodCost, [changeField]: amount });
+
+    } else if (type === "levy") {
+        // 征发徭役:黔首 -> 役夫
+        const levyCfg = CFG.economy?.levy || { amount: 5000, cashCost: 20000 };
+        const amount = levyCfg.amount || 5000;
+        const cashCost = levyCfg.cashCost || 20000;
+        if ((gameState.stats.civilians || 0) < amount) {
+            addLog("征发失败", `黔首不足（需 ${amount} 名黔首），人口增长后才能再征！`, "system");
+            return;
+        }
+        if (gameState.stats.cash < cashCost) {
+            addLog("征发失败", `登记编册资金不足（需${cashCost/10000}万金）！`, "system");
+            return;
+        }
+        gameState.stats.civilians -= amount;
+        gameState.stats.auxiliary += amount;
+        gameState.stats.cash -= cashCost;
+        gameState.actionsLeft--;
+        addLog("征发徭役", `在【${cName}】登记编册 ${amount} 名黔首为役夫，充实劳役与兵源！`, "econ");
+        syncPeople();
+        renderStats({ cash: -cashCost });
+
+    } else if (type === "demob") {
+        // 解甲归田:部众 -> 役夫
+        const demobCfg = CFG.economy?.demob || { amount: 500 };
+        if (totalTroopCount(gameState.troops) <= 0) {
+            addLog("裁撤失败", "当前无部众可裁撤！", "system");
+            return;
+        }
+        let remaining = demobCfg.amount || 500;
+        for (let i = gameState.troops.length - 1; i >= 0 && remaining > 0; i--) {
+            const t = gameState.troops[i];
+            const cut = Math.min(t.count, remaining);
+            t.count -= cut;
+            remaining -= cut;
+            if (t.count <= 0) gameState.troops.splice(i, 1);
+        }
+        const demobbed = (demobCfg.amount || 500) - remaining;
+        gameState.stats.auxiliary += demobbed;
+        gameState.actionsLeft--;
+        syncArmyStats();
+        syncPeople();
+        addLog("解甲归田", `裁撤 ${demobbed} 名部众解甲归田，转为役夫待命！`, "econ");
+        renderStats({});
 
     } else if (type === "farm") {
         const farmCash = CFG.economy?.farm?.cashCost || 50000;
+        const auxCost = CFG.economy?.farm?.auxiliaryCost || 2000;
+        if ((gameState.stats.auxiliary || 0) < auxCost) {
+            addLog("修水利失败", `役夫不足（需 ${auxCost} 名役夫兴修水利）！`, "system");
+            return;
+        }
         if (gameState.stats.cash < farmCash) {
             addLog("修水利失败", `资金不足（需${farmCash/10000}万金）！`, "system");
             return;
         }
         gameState.stats.cash -= farmCash;
+        gameState.stats.auxiliary -= auxCost;
         cData.value += (CFG.economy?.farm?.valueGain || 12000);
         gameState.stats.food += (CFG.economy?.farm?.foodGain || 300000);
         gameState.actionsLeft--;
-        addLog("修生养息", `在【${cName}】大兴民夫屯田水利，使该城繁荣度显著飙升！`, "econ");
+        addLog("修生养息", `在【${cName}】征调 ${auxCost} 名役夫兴修屯田水利，使该城繁荣度显著飙升！`, "econ");
+        syncPeople();
         renderStats({ cash: -farmCash, food: CFG.economy?.farm?.foodGain || 300000 });
 
     } else if (type === "attack") {
@@ -397,7 +480,15 @@ function loadGame() {
         if (loadedState.matrixConfig) {
             gameState.matrixConfig = loadedState.matrixConfig;
         }
+        // 兵农合一旧档兼容
+        if (typeof gameState.stats.civilians !== "number") {
+            gameState.stats.civilians = Math.max(0, (gameState.stats.people || 1000000) - totalTroopCount(gameState.troops));
+        }
+        if (typeof gameState.stats.auxiliary !== "number") {
+            gameState.stats.auxiliary = 0;
+        }
         syncArmyStats();
+        syncPeople();
 
         // 更新 UI 展示
         updateTopLordAvatar();
