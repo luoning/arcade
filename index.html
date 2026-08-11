@@ -1572,6 +1572,7 @@
       constructor() {
         this.storageKey = 'cyber_arcade_unlocked_achievements';
         this.unlocked = this.loadUnlocked();
+        this.toastTimer = null;
       }
 
       loadUnlocked() {
@@ -1618,9 +1619,12 @@
         const toastDesc = document.getElementById('toastDesc');
         toastDesc.innerHTML = `[${GAME_NAMES[gameId]}] 解锁成就：<strong>${ach.name}</strong> (${ach.desc})`;
         
+        // 连发成就去重:后到者重置展示计时,避免弹窗闪断
+        if (this.toastTimer) clearTimeout(this.toastTimer);
         toast.classList.add('active');
-        setTimeout(() => {
+        this.toastTimer = setTimeout(() => {
           toast.classList.remove('active');
+          this.toastTimer = null;
         }, 4000);
       }
 
@@ -1774,7 +1778,16 @@
     const loaderText = document.getElementById('loaderText');
     const frameFullscreenBtn = document.getElementById('frameFullscreenBtn');
 
+    // 载入会话控制:防止快速开关/连开游戏时旧定时器串扰
+    let launchSession = 0;
+    let launchHideTimer = null;
+    let launchTimeoutTimer = null;
+
     function launchGame(folderName, displayName, themeColor, themeShadow) {
+      const session = ++launchSession;
+      if (launchHideTimer) clearTimeout(launchHideTimer);
+      if (launchTimeoutTimer) clearTimeout(launchTimeoutTimer);
+
       // 1. 播放投币启动声
       lobbySynth.playCoin();
       
@@ -1797,17 +1810,35 @@
       
       // 6. 延迟 400ms 加载 ROM
       setTimeout(() => {
+        if (session !== launchSession) return;
         gameIframe.src = `./${folderName}/index.html`;
         frameMarquee.textContent = `SYSTEM // ${displayName}`;
         
-        // 7. 载入完成后撤除遮罩
-        setTimeout(() => {
+        // 7. 兜底撤除遮罩(正常由 onload 提前撤除)
+        launchHideTimer = setTimeout(() => {
+          if (session !== launchSession) return;
           cabinetLoader.classList.remove('active');
         }, 750);
+
+        // 8. 加载超时兜底:6 秒仍未触发 load 则提示错误,避免永久卡遮罩
+        launchTimeoutTimer = setTimeout(() => {
+          if (session !== launchSession) return;
+          cabinetLoader.classList.remove('active');
+          frameMarquee.textContent = `LOAD ERROR // ${displayName}`;
+        }, 6000);
       }, 400);
+
+      // iframe 加载完成即撤遮罩(比固定 750ms 更跟手)
+      gameIframe.onload = () => {
+        if (session !== launchSession) return;
+        if (launchHideTimer) clearTimeout(launchHideTimer);
+        cabinetLoader.classList.remove('active');
+      };
 
       // 绑定退出监听
       exitCabinetBtn.onclick = () => {
+        launchSession++; // 作废本次载入的所有在途定时器
+
         // 如果当前处于全屏状态，先退出全屏
         if (document.fullscreenElement) {
           document.exitFullscreen().catch(err => {});
@@ -1818,7 +1849,9 @@
         loaderText.textContent = 'EXITING SYSTEM...';
         
         setTimeout(() => {
+          gameIframe.onload = null;
           gameIframe.src = '';
+          gameIframe.blur(); // 退出后清理 iframe 焦点
           arcadeFrame.classList.remove('active');
           cabinetLoader.classList.remove('active');
           
