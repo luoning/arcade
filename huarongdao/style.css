@@ -158,7 +158,7 @@ body::after {
   width: 100%;
   max-width: 440px; /* 从 360px 放大至 440px */
   height: 550px; /* 440 * (1402/1122) = 550px */
-  background-image: url('card/pool.png');
+  background-image: url('card/pool.webp');
   background-size: 100% 100%;
   background-position: center;
   background-repeat: no-repeat;
@@ -244,7 +244,7 @@ body::after {
 
 /* 曹操 (2x2) */
 .tile-caocao .tile-inner {
-  background-image: url('card/cc.png');
+  background-image: url('card/cc.webp');
 }
 .tile-caocao:hover .tile-inner,
 .tile-caocao.dragging .tile-inner {
@@ -254,7 +254,7 @@ body::after {
 
 /* 关羽 (2x1 横) */
 .tile-guanyu .tile-inner {
-  background-image: url('card/gy.png');
+  background-image: url('card/gy.webp');
 }
 .tile-guanyu:hover .tile-inner,
 .tile-guanyu.dragging .tile-inner {
@@ -271,21 +271,21 @@ body::after {
 
 /* 各将领切图绑定 */
 .tile-zhangfei .tile-inner {
-  background-image: url('card/zf.png');
+  background-image: url('card/zf.webp');
 }
 .tile-zhaoyun .tile-inner {
-  background-image: url('card/zy.png');
+  background-image: url('card/zy.webp');
 }
 .tile-machao .tile-inner {
-  background-image: url('card/mc.png');
+  background-image: url('card/mc.webp');
 }
 .tile-huangzhong .tile-inner {
-  background-image: url('card/hz.png');
+  background-image: url('card/hz.webp');
 }
 
 /* 卒 (1x1) */
 .tile-soldier .tile-inner {
-  background-image: url('card/z.png');
+  background-image: url('card/z.webp');
 }
 .tile-soldier:hover .tile-inner,
 .tile-soldier.dragging .tile-inner {

@@ -84,7 +84,7 @@ const citySizes = {
 // 根据城市规模与状态获取对应像素画图标路径
 function getCityIcon(cityName, cityData, isCapital) {
     let size = "small";
-    return `assets/city_${size}_normal.png`;
+  return `assets/city_${size}_normal.webp`;
 }
 
 // 绝对定位 2D 渲染/更新地图关卡

@@ -46,17 +46,17 @@ window.rolesConfig = rolesConfig;
 
 // 头像资源映射定义 (主公头像未来复用于名将)
 const LORD_AVATAR_MAP = {
-    "刘备": "assets/avatars/liubei.png",
-    "曹操": "assets/avatars/caocao.png",
-    "孙权": "assets/avatars/sunquan.png",
-    "董卓": "assets/avatars/dongzhuo.png",
-    "吕布": "assets/avatars/lvbu.png",
-    "袁绍": "assets/avatars/yuanshao.png",
-    "汉献帝": "assets/avatars/hanxiandi.png"
+  "刘备": "assets/avatars/liubei.webp",
+  "曹操": "assets/avatars/caocao.webp",
+  "孙权": "assets/avatars/sunquan.webp",
+  "董卓": "assets/avatars/dongzhuo.webp",
+  "吕布": "assets/avatars/lvbu.webp",
+  "袁绍": "assets/avatars/yuanshao.webp",
+  "汉献帝": "assets/avatars/hanxiandi.webp"
 };
 
 function getLordAvatar(lordName) {
-    return LORD_AVATAR_MAP[lordName] || "assets/avatars/default.png";
+  return LORD_AVATAR_MAP[lordName] || "assets/avatars/default.webp";
 }
 
 function getLordBorderClass(lordName) {

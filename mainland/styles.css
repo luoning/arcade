@@ -423,7 +423,7 @@ body, html {
 
 /* 开始画面全屏自适应加载背景图 */
 .start-screen-overlay-bg {
-  background-image: url('images/homepage.png') !important;
+  background-image: url('images/homepage.webp') !important;
   background-size: contain !important;
   background-position: center center !important;
   background-repeat: no-repeat !important;
@@ -452,7 +452,7 @@ body, html {
   width: 25.5%;
   height: 9.8%;
   cursor: pointer;
-  background: url('images/login.png') no-repeat center center;
+  background: url('images/login.webp') no-repeat center center;
   background-size: contain;
   transition: transform 0.2s ease, filter 0.2s ease;
   border-radius: 6px;
