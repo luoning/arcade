@@ -377,8 +377,9 @@ function completeMoveSequence() {
       // postMessage 统一大厅成就判定
       if (gameState.mode === 'vs_ai' && gameState.turn === 'b') {
         window.parent.postMessage({
-          type: 'unlock_achievement',
-          achievement: 'chess_win'
+          type: 'UNLOCK_ACHIEVEMENT',
+          gameId: 'chess',
+          achievementId: 'chess_win'
         }, '*');
       }
     } else {
@@ -836,8 +837,9 @@ document.querySelectorAll('.promo-btn').forEach(btn => {
     // 触发大厅的升变特殊成就
     if (gameState.turn === 'w') {
       window.parent.postMessage({
-        type: 'unlock_achievement',
-        achievement: 'chess_promotion'
+        type: 'UNLOCK_ACHIEVEMENT',
+        gameId: 'chess',
+        achievementId: 'chess_promotion'
       }, '*');
     }
 

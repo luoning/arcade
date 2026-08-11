@@ -299,8 +299,9 @@ function checkVictory() {
         addLog("天下大势", `【${firstOwner}】占领了所有疆土，天下一统！`, "victory");
         SFX.unify();
         window.parent.postMessage({
-            type: "unlock_achievement",
-            achievement: "天下一统"
+            type: "UNLOCK_ACHIEVEMENT",
+            gameId: "autotk",
+            achievementId: "autotk_win"
         }, "*");
         toggleTimer(false);
     }

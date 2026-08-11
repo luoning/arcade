@@ -242,9 +242,9 @@ function executeMove(r, c) {
     
     // 成就判定
     if (gameState.mode === 'vs_ai' && gameState.turn === 1) {
-      window.parent.postMessage({ type: 'unlock_achievement', achievement: 'gomoku_win' }, '*');
+      window.parent.postMessage({ type: 'UNLOCK_ACHIEVEMENT', gameId: 'gomoku', achievementId: 'gomoku_win' }, '*');
       if (gameState.steps <= 12) { // 极速战胜 AI
-        window.parent.postMessage({ type: 'unlock_achievement', achievement: 'gomoku_perfect' }, '*');
+        window.parent.postMessage({ type: 'UNLOCK_ACHIEVEMENT', gameId: 'gomoku', achievementId: 'gomoku_perfect' }, '*');
       }
     }
     

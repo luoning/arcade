@@ -1095,7 +1095,7 @@ function endGame(success = false) {
 // --- 成就系统推送 ---
 function unlockAchievement(id) {
   if (window.parent && window.parent.postMessage) {
-    window.parent.postMessage({ type: 'unlock_achievement', achievement: id }, '*');
+    window.parent.postMessage({ type: 'UNLOCK_ACHIEVEMENT', gameId: 'billiards', achievementId: id }, '*');
   }
 }
 
