@@ -348,6 +348,7 @@ function checkVictoryCondition() {
 
 // Canvas 绘制渲染
 function draw() {
+  if (!currentBoard) return; // 未开局时跳过棋盘渲染
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   
   const cellSize = canvas.width / 9;
