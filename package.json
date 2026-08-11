@@ -5,6 +5,7 @@
   "description": "赛博霓虹街机电玩城 — 纯前端静态街机游戏大厅",
   "scripts": {
     "check": "node scripts/check-js.mjs",
-    "serve": "python -m http.server 8765 --bind 127.0.0.1"
+    "serve": "python -m http.server 8765 --bind 127.0.0.1",
+    "smoke": "node scripts/smoke-games.mjs"
   }
 }
