@@ -91,6 +91,38 @@
             <div id="barracksList" class="barracks-info">
                 <!-- 动态渲染虎贲、象兵、长枪分布 -->
             </div>
+            <div class="matrix-section">
+                <div class="panel-header-mini">
+                    <span><i class="fa fa-crosshairs"></i> 部众矩阵 · 推演</span>
+                </div>
+                <div class="matrix-config">
+                    <div class="matrix-row">
+                        <span class="matrix-label">兵科</span>
+                        <select id="mBranch" class="matrix-select"></select>
+                    </div>
+                    <div class="matrix-row">
+                        <span class="matrix-label">护甲</span>
+                        <select id="mArmor" class="matrix-select"></select>
+                    </div>
+                    <div class="matrix-row">
+                        <span class="matrix-label">兵刃</span>
+                        <select id="mWeapon" class="matrix-select"></select>
+                    </div>
+                    <div class="matrix-row">
+                        <span class="matrix-label">训法</span>
+                        <select id="mDoctrine" class="matrix-select"></select>
+                    </div>
+                    <div class="matrix-row">
+                        <span class="matrix-label">等级</span>
+                        <select id="mLevel" class="matrix-select"></select>
+                    </div>
+                </div>
+                <div class="matrix-preview">
+                    <div class="matrix-name" id="mName">--</div>
+                    <div class="matrix-stats" id="mStats">攻 -- / 防 -- / 速 --</div>
+                    <div class="matrix-valid" id="mValid"></div>
+                </div>
+            </div>
             <div class="no-selection-tip" style="font-size: 0.65rem; color: #888; text-align: center; padding: 25px 10px; border-top: 1px solid rgba(255,255,255,0.05); margin-top: 15px;">
                 <i class="fa fa-info-circle"></i> 点击地图城池以开启军政调度
             </div>
@@ -185,12 +217,15 @@
     <script src="scenarios/qunxiong.js"></script>
     <script src="scenarios/guandu.js"></script>
     <script src="scenarios/chibi.js"></script>
+    <!-- 部众三维矩阵军事模型 -->
+    <script src="military.js"></script>
     <!-- 引入游戏子系统模块 -->
     <script src="sfx.js"></script>
     <script src="state.js"></script>
     <script src="tactics.js"></script>
     <script src="map.js"></script>
     <script src="ui.js"></script>
+    <script src="matrix.js"></script>
     <script src="ai.js"></script>
     <!-- 游戏主逻辑与总装协调器 JS -->
     <script src="game.js"></script>
