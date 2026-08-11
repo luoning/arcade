@@ -69,23 +69,24 @@ function updateBarracksUI() {
     const list = document.getElementById("barracksList");
     if (!list) return;
 
-    list.innerHTML = `
-        <div class="info-item spec-barrack">
-            <span>🛡️ 虎贲重步 (防备)</span> 
-            <strong>${gameState.stats.army_shield} 名</strong>
-        </div>
-        <div class="info-item spec-barrack" style="margin-top: 4px;">
-            <span>🐘 南蛮骑象 (攻坚)</span> 
-            <strong>${gameState.stats.army_cavalry} 骑</strong>
-        </div>
-        <div class="info-item spec-barrack" style="margin-top: 4px;">
-            <span>🔱 精锐枪兵 (防骑)</span> 
-            <strong>${gameState.stats.army_spear} 杆</strong>
-        </div>
-        <div style="font-size:0.65rem; color:#777; margin-top:8px; line-height:1.3;">
-            攻城由象兵开锋(需30骑)；守城时虎贲战法防御几率坚守免遭丢失。
-        </div>
-    `;
+    const troops = gameState.troops || [];
+    if (!troops.length) {
+        list.innerHTML = `<div style="font-size:0.65rem; color:#777; line-height:1.5; padding:4px 0;">
+            暂无部众编成，请在下方「部众矩阵」面板配置模板，或在城池面板编练部队。
+        </div>`;
+        return;
+    }
+
+    const pLord = getPlayerLordName();
+    list.innerHTML = troops.map(t => {
+        const name = window.MilitaryModel.getUnitHistoricalName(t.branch, t.armor, t.weapon, t.doctrine, pLord);
+        return `
+            <div class="info-item spec-barrack">
+                <span>⚔️ ${name}</span>
+                <strong>${t.count} 名</strong>
+            </div>
+        `;
+    }).join("");
 }
 
 // 刷新【右侧停靠式城池微操面板】UI
@@ -173,6 +174,7 @@ function updateSelectedCityUI() {
                 <button class="${btnClass}" ${disabledAttr} onclick="cityAction('recruit_shield')">🛡️ 招募虎贲军 (${recruitShieldCost})${actionSuffix}</button>
                 <button class="${btnClass}" ${disabledAttr} onclick="cityAction('recruit_spear')">🔱 招募长枪兵 (${recruitSpearCost})${actionSuffix}</button>
                 <button class="${btnClass}" ${disabledAttr} onclick="cityAction('recruit_cavalry')">🐘 招募南蛮象兵 (${recruitCavalryCost})${actionSuffix}</button>
+                <button class="${btnClass}" ${disabledAttr} onclick="cityAction('train_matrix')">⚙️ 按矩阵模板编练${actionSuffix}</button>
                 <button class="${econClass}" ${disabledAttr} onclick="cityAction('farm')">🌾 屯田灌溉 (💰5万)${actionSuffix}</button>
             </div>
         `;

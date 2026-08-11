@@ -105,54 +105,55 @@ function nextStep() {
         gameState.currentWar = { from: attackerCity, to: targetCity };
 
         const defender = gameState.cities[targetCity].union;
-        
-        // 曹操被动【绝地反击】：防御战防御成功率提高
-        let shieldDefendRate = CFG.combat?.defense?.baseShieldRate || 0.3;
-        if (defender === "曹操") {
-            shieldDefendRate = CFG.combat?.defense?.caoCaoShieldRate || 0.6;
+
+        // 部众矩阵胜率结算(AI 攻 vs 守方编成 + 城防)
+        const matrixCfg = CFG.combat?.matrix || {};
+        const atkTroops = getFactionTroops(targetUnit);
+        const defTroops = getFactionTroops(defender);
+        const battle = window.MilitaryModel.runBattleSimulation(
+            { troops: atkTroops, cityValue: gameState.cities[targetCity].value, engines: { chongche: 0, quanti: 0 } },
+            { troops: defTroops, cityValue: gameState.cities[targetCity].value, engines: { chongche: 0, quanti: 0 } }
+        );
+        let aiWinRate = battle.winRate * (matrixCfg.attScale || 1) / (matrixCfg.defScale || 1);
+        aiWinRate = Math.min(95, Math.max(5, aiWinRate));
+
+        const isSuccess = totalTroopCount(atkTroops) > 0 && Math.random() * 100 < aiWinRate;
+        applyTroopLosses(atkTroops, matrixCfg.lossAttMin || 0.15, matrixCfg.lossAttMax || 0.35);
+
+        if (isSuccess) {
+            gameState.cities[targetCity].union = targetUnit;
+            gameState.cities[targetCity].value = Math.max(
+                CFG.city?.aiConquerMin || 5000,
+                Math.floor(gameState.cities[targetCity].value * (CFG.city?.aiConquerRetain || 0.7))
+            );
+            applyTroopLosses(defTroops, matrixCfg.lossDefMin || 0.10, matrixCfg.lossDefMax || 0.25);
+
+            logMsg = `挥师强攻【${targetCity}】，以 ${aiWinRate.toFixed(0)}% 胜算击溃了【${defender}】的守备部众，成功将城池夺回！`;
+            logType = "war";
+            SFX.war();
+
+            if (defender === pLord) {
+                change.people = -randInt(
+                    CFG.combat?.postFailedAttack?.peopleLossMin || 50,
+                    CFG.combat?.postFailedAttack?.peopleLossMax || 200
+                );
+                change.army_spear = -randInt(
+                    CFG.combat?.postFailedAttack?.spearLossMin || 5,
+                    CFG.combat?.postFailedAttack?.spearLossMax || 15
+                );
+            }
+        } else {
+            logMsg = `袭击强攻【${targetCity}】失利（胜算 ${aiWinRate.toFixed(0)}%），遭遇坚固拒马城墙，只得撤兵。`;
+            logType = "normal";
+
+            // 司马炎被动【三分归一】：强攻被击退时，不会因为混乱损耗兵力与人口
+            if (targetUnit === "司马炎" && CFG.passives?.siMaYan?.noRetreatLoss) {
+                logMsg += ` (【司马炎】施展三分归一，全军安然撤回无损折)`;
+            }
         }
 
-        const shieldMin = CFG.combat?.defense?.shieldMin || 100;
-        if (defender === pLord && gameState.stats.army_shield > shieldMin && Math.random() < shieldDefendRate) {
-            logMsg = `派遣兵马大肆入侵我方【${targetCity}】，但遭到驻防的【虎贲重步兵】誓死抵抗，强行守住了要塞关隘！`;
-            logType = "war";
-            change.army_shield = -randInt(
-                CFG.combat?.postDefense?.shieldLossMin || 10,
-                CFG.combat?.postDefense?.shieldLossMax || 30
-            );
-            SFX.war();
-        } else {
-            const isSuccess = Math.random() < (CFG.combat?.aiAttack?.baseSuccessRate || 0.55);
-            if (isSuccess) {
-                gameState.cities[targetCity].union = targetUnit;
-                gameState.cities[targetCity].value = Math.max(
-                    CFG.city?.aiConquerMin || 5000,
-                    Math.floor(gameState.cities[targetCity].value * (CFG.city?.aiConquerRetain || 0.7))
-                );
-                
-                logMsg = `挥师强攻【${targetCity}】，击溃了【${defender}】的守备部队，成功将城池夺回！`;
-                logType = "war";
-                SFX.war();
-                
-                if (defender === pLord) {
-                    change.people = -randInt(
-                        CFG.combat?.postFailedAttack?.peopleLossMin || 50,
-                        CFG.combat?.postFailedAttack?.peopleLossMax || 200
-                    );
-                    change.army_spear = -randInt(
-                        CFG.combat?.postFailedAttack?.spearLossMin || 5,
-                        CFG.combat?.postFailedAttack?.spearLossMax || 15
-                    );
-                }
-            } else {
-                logMsg = `袭击强攻【${targetCity}】失利，遭遇坚固拒马城墙，只得撤兵。`;
-                logType = "normal";
-
-                // 司马炎被动【三分归一】：强攻被击退时，不会因为混乱损耗兵力与人口
-                if (targetUnit === "司马炎" && CFG.passives?.siMaYan?.noRetreatLoss) {
-                    logMsg += ` (【司马炎】施展三分归一，全军安然撤回无损折)`;
-                }
-            }
+        if (targetUnit === pLord || defender === pLord) {
+            syncArmyStats(); // 玩家部众发生战损时同步旧计数
         }
 
         change.cash = randInt(
@@ -189,9 +190,11 @@ function nextStep() {
                 CFG.aiEvents?.recruitCountMin || 5,
                 CFG.aiEvents?.recruitCountMax || 15
             );
-            logMsg = `在【${targetCity}】开设校场募集乡勇，获得 10 名长枪步兵入伍。`;
+            logMsg = `在【${targetCity}】开设校场募集乡勇，获得 ${recruitCount} 名长枪步兵入伍。`;
+            mergeTroops(getFactionTroops(targetUnit), { branch: "LNC", armor: "ARM_LEATHER", weapon: "WEP_STANDARD", doctrine: "DOC_STANDARD", level: 1, count: recruitCount });
             if (targetUnit === pLord) {
                 change.army_spear = recruitCount;
+                syncArmyStats();
             }
             change.people = randInt(
                 CFG.aiEvents?.peopleGainMin || 20,
@@ -266,7 +269,10 @@ function nextStep() {
                 stats: { ...gameState.stats }, cities: JSON.parse(JSON.stringify(gameState.cities)),
                 cityNow: gameState.cityNow, selectedCity: gameState.selectedCity,
                 currentWar: null, cards: [...gameState.cards], activeCardIndex: null,
-                tacticRounds: 0, lordSkillCD: gameState.lordSkillCD, history: [...gameState.history]
+                tacticRounds: 0, lordSkillCD: gameState.lordSkillCD, history: [...gameState.history],
+                troops: JSON.parse(JSON.stringify(gameState.troops || [])),
+                aiTroops: JSON.parse(JSON.stringify(gameState.aiTroops || {})),
+                matrixConfig: gameState.matrixConfig ? { ...gameState.matrixConfig } : null
             };
             localStorage.setItem("autotk_autosave", JSON.stringify(autoState));
             // 更新自动存档状态指示

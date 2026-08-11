@@ -27,6 +27,8 @@ let gameState = {
     lordSkillCD: 0, // 主动主公策略技能冷却时间
     playerLord: "刘备", // 玩家选择扮演的主公角色，默认刘备
     actionsLeft: 0, // 当前剩余可用委任数
+    troops: [],      // 玩家部众矩阵编成 [{branch, armor, weapon, doctrine, level, count}]
+    aiTroops: {}     // AI 势力编成 { [union]: [...] }
 };
 
 // 势力徽章、样式颜色与天命一统文案配置
@@ -107,6 +109,76 @@ function getPlayerMaxActions() {
         else maxActions += (CFG.actions?.mediumCity || 2); // medium
     });
     return maxActions;
+}
+
+// ==========================================
+// 部众矩阵编成助手
+// ==========================================
+
+// 玩家初始编成(与旧三兵种计数等效换算)
+function getDefaultTroops() {
+    return (CFG.initialTroops || []).map(t => ({ ...t }));
+}
+
+// 同配置条目合并计数
+function mergeTroops(troops, entry) {
+    const t = troops.find(x =>
+        x.branch === entry.branch && x.armor === entry.armor &&
+        x.weapon === entry.weapon && x.doctrine === entry.doctrine && x.level === entry.level
+    );
+    if (t) {
+        t.count += entry.count;
+    } else {
+        troops.push({ ...entry });
+    }
+}
+
+// 编成总人数
+function totalTroopCount(troops) {
+    return (troops || []).reduce((s, t) => s + (t.count || 0), 0);
+}
+
+// 按比例战损并清理空营
+function applyTroopLosses(troops, minRate, maxRate) {
+    (troops || []).forEach(t => {
+        const loss = randInt(Math.round(minRate * 100), Math.round(maxRate * 100)) / 100;
+        t.count = Math.max(0, Math.floor(t.count * (1 - loss)));
+    });
+    for (let i = troops.length - 1; i >= 0; i--) {
+        if (troops[i].count <= 0) troops.splice(i, 1);
+    }
+}
+
+// 取某势力的编成(玩家返回全局 troops,AI 返回 aiTroops)
+function getFactionTroops(union) {
+    if (union === getPlayerLordName()) return gameState.troops;
+    return gameState.aiTroops[union] || [];
+}
+
+// 构建 AI 势力默认编成(按初始城池数缩放,曹操长兵偏固守)
+function buildDefaultTroops(unitName, activeUnits) {
+    const template = CFG.aiTroopsTemplate || { perCity: { SWD: 60, LNC: 50, CAV: 20 }, min: { SWD: 120, LNC: 100, CAV: 40 } };
+    const homeCount = Math.max(1, (activeUnits?.[unitName]?.home || []).length);
+    const troops = ["SWD", "LNC", "CAV"].map(branch => ({
+        branch,
+        armor: "ARM_LEATHER",
+        weapon: "WEP_STANDARD",
+        doctrine: "DOC_STANDARD",
+        level: branch === "CAV" ? 2 : 1,
+        count: Math.max(template.min?.[branch] || 0, (template.perCity?.[branch] || 0) * homeCount)
+    }));
+    if (unitName === "曹操") {
+        troops[1].doctrine = "DOC_DEFENSIVE"; // 曹魏长兵固守倾向
+    }
+    return troops;
+}
+
+// 由矩阵编成反向同步旧三兵种计数(保持状态栏/存档兼容)
+function syncArmyStats() {
+    const t = gameState.troops || [];
+    gameState.stats.army_shield = t.filter(x => x.branch === "SWD").reduce((s, x) => s + (x.count || 0), 0);
+    gameState.stats.army_spear = t.filter(x => x.branch === "LNC").reduce((s, x) => s + (x.count || 0), 0);
+    gameState.stats.army_cavalry = t.filter(x => x.branch === "CAV").reduce((s, x) => s + (x.count || 0), 0);
 }
 
 // ==========================================

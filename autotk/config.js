@@ -18,6 +18,19 @@ const GAME_CONFIG = {
         means: 254
     },
 
+    // 1.5 部众矩阵初始编成(与旧三兵种计数等效换算)
+    initialTroops: [
+        { branch: "SWD", armor: "ARM_LEATHER", weapon: "WEP_STANDARD", doctrine: "DOC_STANDARD", level: 1, count: 300 },
+        { branch: "LNC", armor: "ARM_LEATHER", weapon: "WEP_STANDARD", doctrine: "DOC_STANDARD", level: 1, count: 280 },
+        { branch: "CAV", armor: "ARM_LEATHER", weapon: "WEP_STANDARD", doctrine: "DOC_STANDARD", level: 2, count: 150 }
+    ],
+
+    // 1.6 AI 势力默认编成基准(按初始城池数缩放)
+    aiTroopsTemplate: {
+        perCity: { SWD: 60, LNC: 50, CAV: 20 },
+        min: { SWD: 120, LNC: 100, CAV: 40 }
+    },
+
     // ------------------------------------------
     // 2. 推演速度 (毫秒/回合)
     // ------------------------------------------
@@ -66,18 +79,21 @@ const GAME_CONFIG = {
     // ------------------------------------------
     recruitment: {
         shield: {
+            branch: "SWD",
             cash: 150000,
             food: 50000,
             amount: 100,
             valueGain: 3000
         },
         spear: {
+            branch: "LNC",
             cash: 80000,
             food: 30000,
             amount: 100,
             valueGain: 1500
         },
         cavalry: {
+            branch: "CAV",
             cash: 250000,
             food: 120000,
             amount: 50,
@@ -117,6 +133,17 @@ const GAME_CONFIG = {
             baseShieldRate: 0.3,     // 虎贲防御基础成功率
             caoCaoShieldRate: 0.6,   // 曹操被动防御成功率
             shieldMin: 100           // 触发防御所需最低虎贲数
+        },
+        // 部众矩阵结算系数
+        matrix: {
+            attScale: 1.0,           // 攻方胜率缩放
+            defScale: 0.9,           // 守方胜率缩放(鼓励进攻)
+            cashCost: 500000,        // 出征战费
+            lossAttMin: 0.15,        // 攻方战损比例下限
+            lossAttMax: 0.35,        // 攻方战损比例上限
+            lossDefMin: 0.10,        // 守方战损比例下限
+            lossDefMax: 0.25,        // 守方战损比例上限
+            trainAmountScale: 1.0    // 编练数量缩放
         },
         // 曹操被动奖励
         caoCaoDefenseReward: {

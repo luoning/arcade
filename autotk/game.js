@@ -53,6 +53,16 @@ function initGame(scriptName) {
 
     // 袁绍被动【名门号令】开局额外获得资金和珍宝加成
     const pLord = getPlayerLordName();
+    // 部众矩阵编成初始化:玩家按初始模板,AI 按初始城池数折算
+    gameState.troops = getDefaultTroops();
+    gameState.aiTroops = {};
+    Object.keys(activeUnits).forEach(unitName => {
+        if (unitName !== pLord) {
+            gameState.aiTroops[unitName] = buildDefaultTroops(unitName, activeUnits);
+        }
+    });
+    syncArmyStats();
+
     const initCash = CFG.initialStats?.cash || 4875231;
     const initMeans = CFG.initialStats?.means || 254;
     if (pLord === "袁绍") {
@@ -133,7 +143,8 @@ function cityAction(type) {
         }
         gameState.stats.cash -= cashCost;
         gameState.stats.food -= foodCost;
-        gameState.stats.army_shield += (rc?.shield?.amount || 100);
+        mergeTroops(gameState.troops, { branch: rc?.shield?.branch || "SWD", armor: "ARM_LEATHER", weapon: "WEP_STANDARD", doctrine: "DOC_STANDARD", level: 1, count: rc?.shield?.amount || 100 });
+        syncArmyStats();
         cData.value += (rc?.shield?.valueGain || 3000);
         gameState.actionsLeft--;
         addLog("增兵布守", `在【${cName}】征发钱粮，编练招募了 ${rc?.shield?.amount || 100} 名重装【虎贲军】驻防！`, "econ");
@@ -148,7 +159,8 @@ function cityAction(type) {
         }
         gameState.stats.cash -= cashCost;
         gameState.stats.food -= foodCost;
-        gameState.stats.army_spear += (rc?.spear?.amount || 100);
+        mergeTroops(gameState.troops, { branch: rc?.spear?.branch || "LNC", armor: "ARM_LEATHER", weapon: "WEP_STANDARD", doctrine: "DOC_STANDARD", level: 1, count: rc?.spear?.amount || 100 });
+        syncArmyStats();
         cData.value += (rc?.spear?.valueGain || 1500);
         gameState.actionsLeft--;
         addLog("增兵布守", `在【${cName}】募民兵，编训了 ${rc?.spear?.amount || 100} 名【精锐长枪兵】！`, "econ");
@@ -163,11 +175,35 @@ function cityAction(type) {
         }
         gameState.stats.cash -= cashCost;
         gameState.stats.food -= foodCost;
-        gameState.stats.army_cavalry += (rc?.cavalry?.amount || 50);
+        mergeTroops(gameState.troops, { branch: rc?.cavalry?.branch || "CAV", armor: "ARM_LEATHER", weapon: "WEP_STANDARD", doctrine: "DOC_STANDARD", level: 2, count: rc?.cavalry?.amount || 50 });
+        syncArmyStats();
         cData.value += (rc?.cavalry?.valueGain || 5000);
         gameState.actionsLeft--;
         addLog("巨兽营房", `在【${cName}】重金引进象群，训练了 ${rc?.cavalry?.amount || 50} 名重装【南蛮象兵】！`, "victory");
         renderStats({ cash: -cashCost, food: -foodCost, army_cavalry: rc?.cavalry?.amount || 50 });
+
+    } else if (type === "train_matrix") {
+        // 按部众矩阵面板当前模板编练
+        const cfg = gameState.matrixConfig || { branch: "SWD", armor: "ARM_NONE", weapon: "WEP_STANDARD", doctrine: "DOC_STANDARD", level: 1 };
+        const branchKey = cfg.branch === "SWD" ? "shield" : (cfg.branch === "CAV" ? "cavalry" : "spear");
+        const branchCfg = rc?.[branchKey] || {};
+        const cashCost = Math.floor((branchCfg.cash || 80000) * costMult);
+        const foodCost = Math.floor((branchCfg.food || 30000) * costMult);
+        if (gameState.stats.cash < cashCost || gameState.stats.food < foodCost) {
+            addLog("编练失败", `国库资金（需${cashCost/10000}万）或粮草（需${foodCost/10000}万）不足！`, "system");
+            return;
+        }
+        const amount = Math.floor((branchCfg.amount || 100) * (CFG.combat?.matrix?.trainAmountScale || 1));
+        gameState.stats.cash -= cashCost;
+        gameState.stats.food -= foodCost;
+        mergeTroops(gameState.troops, { ...cfg, count: amount });
+        syncArmyStats();
+        cData.value += (branchCfg.valueGain || 1500);
+        gameState.actionsLeft--;
+        const mName = window.MilitaryModel.getUnitHistoricalName(cfg.branch, cfg.armor, cfg.weapon, cfg.doctrine, pLord);
+        const changeField = cfg.branch === "SWD" ? "army_shield" : (cfg.branch === "CAV" ? "army_cavalry" : "army_spear");
+        addLog("编练部众", `在【${cName}】按部众矩阵编练 ${amount} 名【${mName}】，充实军备！`, "econ");
+        renderStats({ cash: -cashCost, food: -foodCost, [changeField]: amount });
 
     } else if (type === "farm") {
         const farmCash = CFG.economy?.farm?.cashCost || 50000;
@@ -192,13 +228,14 @@ function cityAction(type) {
         }
 
         const atkCfg = CFG.combat?.playerAttack;
-        if (gameState.stats.army_cavalry < (atkCfg?.cavalryRequired || 30) || gameState.stats.cash < (atkCfg?.cashCost || 500000)) {
-            addLog("出征失败", `需要至少 ${atkCfg?.cavalryRequired || 30} 名南蛮突击象兵作为攻坚，且战费需 ${(atkCfg?.cashCost || 500000)/10000}万金！`, "system");
+        const matrixCfg = CFG.combat?.matrix || {};
+        const cashCost = matrixCfg.cashCost || atkCfg?.cashCost || 500000;
+        if (totalTroopCount(gameState.troops) <= 0 || gameState.stats.cash < cashCost) {
+            addLog("出征失败", `需要编成部众方可出征，且战费需 ${cashCost/10000}万金！`, "system");
             return;
         }
 
-        gameState.stats.army_cavalry -= (atkCfg?.cavalryRequired || 30); 
-        gameState.stats.cash -= (atkCfg?.cashCost || 500000);
+        gameState.stats.cash -= cashCost;
         gameState.actionsLeft--;
 
         cData.isWar = true;
@@ -207,7 +244,18 @@ function cityAction(type) {
         const attackerCity = randChoice(myAttackers) || myCities[0];
         gameState.currentWar = { from: attackerCity, to: cName };
         const hasLianhuan = cData.lianhuanTurns > 0;
-        const success = hasLianhuan || Math.random() < (atkCfg?.baseSuccessRate || 0.75);
+
+        // 部众矩阵胜率结算
+        const defTroops = getFactionTroops(cData.union);
+        const battle = window.MilitaryModel.runBattleSimulation(
+            { troops: gameState.troops, cityValue: cData.value, engines: { chongche: 0, quanti: 0 } },
+            { troops: defTroops, cityValue: cData.value, engines: { chongche: 0, quanti: 0 } }
+        );
+        let winRate = battle.winRate * (matrixCfg.attScale || 1) / (matrixCfg.defScale || 1);
+        winRate = Math.min(95, Math.max(5, winRate));
+        const success = hasLianhuan || Math.random() * 100 < winRate;
+
+        applyTroopLosses(gameState.troops, matrixCfg.lossAttMin || 0.15, matrixCfg.lossAttMax || 0.35);
         if (success) {
             const old = cData.union;
             cData.union = myLord;
@@ -216,12 +264,14 @@ function cityAction(type) {
                 cData.lianhuanTurns = 0; // 解除连环计
                 addLog("亲征大捷", `【战报】乘【${cName}】受连环计防线混乱之际，我军挥师踏平防线，不费吹灰之力强攻收复！`, "victory");
             } else {
-                addLog("亲征大捷", `【战报】${myLord}亲率大军大举突破【${cName}】，瞬间踩平【${old}】防御，收复失地！`, "victory");
+                addLog("亲征大捷", `【战报】${myLord}率部众以 ${winRate.toFixed(0)}% 胜算强攻【${cName}】，大破【${old}】守军，收复失地！`, "victory");
             }
         } else {
-            addLog("亲征受挫", `【战报】强攻【${cName}】遭遇敌坚决抵抗，突击象兵折损，被迫收兵。`, "war");
+            addLog("亲征受挫", `【战报】强攻【${cName}】胜算仅 ${winRate.toFixed(0)}%，遭【${cData.union}】坚决抵抗，部众折损被迫收兵。`, "war");
         }
-        renderStats({ army_cavalry: -(atkCfg?.cavalryRequired || 30), cash: -(atkCfg?.cashCost || 500000) });
+        applyTroopLosses(defTroops, matrixCfg.lossDefMin || 0.10, matrixCfg.lossDefMax || 0.25);
+        syncArmyStats();
+        renderStats({ cash: -cashCost });
         renderMap();
         updateSelectedCityUI();
 
@@ -298,7 +348,10 @@ function saveGame() {
         lordSkillCD: gameState.lordSkillCD,
         actionsLeft: gameState.actionsLeft,
         playerLord: gameState.playerLord,
-        history: [ ...gameState.history ]
+        history: [ ...gameState.history ],
+        troops: JSON.parse(JSON.stringify(gameState.troops || [])),
+        aiTroops: JSON.parse(JSON.stringify(gameState.aiTroops || {})),
+        matrixConfig: gameState.matrixConfig ? { ...gameState.matrixConfig } : null
     };
     try {
         localStorage.setItem("autotk_save", JSON.stringify(serializedState));
@@ -339,6 +392,12 @@ function loadGame() {
         gameState.actionsLeft = loadedState.actionsLeft !== undefined ? loadedState.actionsLeft : 0;
         gameState.playerLord = loadedState.playerLord !== undefined ? loadedState.playerLord : "刘备";
         gameState.history = loadedState.history || [];
+        gameState.troops = Array.isArray(loadedState.troops) ? loadedState.troops : getDefaultTroops();
+        gameState.aiTroops = loadedState.aiTroops && typeof loadedState.aiTroops === "object" ? loadedState.aiTroops : {};
+        if (loadedState.matrixConfig) {
+            gameState.matrixConfig = loadedState.matrixConfig;
+        }
+        syncArmyStats();
 
         // 更新 UI 展示
         updateTopLordAvatar();
