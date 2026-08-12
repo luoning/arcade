@@ -657,7 +657,7 @@ window.onload = function() {
             const logo = rolesConfig[lord]?.logo || lord[0];
             const colorClass = rolesConfig[lord]?.color || "blank";
             gridHTML += `
-                <button class="cheat-btn bg-lord-select ${isSelected ? 'active' : ''}" data-lord="${lord}" style="border: 1.5px solid ${isSelected ? '#66fcf1' : 'rgba(255,255,255,0.1)'}; padding: 6px; font-size: 0.7rem; border-radius: 4px; color: #fff; cursor: pointer; background: rgba(255,255,255,0.03); transition: all 0.2s;">
+                <button class="cheat-btn bg-lord-select ${isSelected ? 'active' : ''}" data-lord="${lord}" style="border: 1.5px solid ${isSelected ? '#00f5d4' : 'rgba(255,255,255,0.1)'}; padding: 6px; font-size: 0.7rem; border-radius: 4px; color: #fff; cursor: pointer; background: rgba(255,255,255,0.03); transition: all 0.2s;">
                     <div class="avatar-frame size-large ${getLordBorderClass(lord)}">
                         <img src="${getLordAvatar(lord)}" class="avatar-img" />
                     </div>
@@ -688,7 +688,7 @@ window.onload = function() {
                 // 重建主公按钮激活样式
                 lordGrid.querySelectorAll("button").forEach(b => {
                     const isSel = b.getAttribute("data-lord") === newLord;
-                    b.style.borderColor = isSel ? '#66fcf1' : 'rgba(255,255,255,0.1)';
+                    b.style.borderColor = isSel ? '#00f5d4' : 'rgba(255,255,255,0.1)';
                 });
 
                 // 同步刷新 StatusBar

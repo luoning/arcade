@@ -1,14 +1,15 @@
+@import url('../shared/tokens.css');
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Outfit:wght@300;500;700&display=swap');
 
 :root {
-  --bg: #04050c;
-  --panel: rgba(10, 15, 30, 0.82);
-  --line: rgba(0, 245, 212, 0.16);
-  --cyan: #00f5d4;
-  --amber: #ffb703;
-  --red: #ff2e63;
-  --text: #eef7ff;
-  --text-dim: #7f93b5;
+  --bg: var(--bg-deep);
+  --panel: var(--bg-panel);
+  --line: var(--line-neon);
+  --cyan: var(--neon-cyan);
+  --amber: var(--neon-amber);
+  --red: var(--danger);
+  --text: var(--text-primary);
+  --text-dim: var(--text-secondary);
   --font-display: 'Orbitron', sans-serif;
   --font-body: 'Outfit', sans-serif;
 }

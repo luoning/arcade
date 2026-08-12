@@ -6,7 +6,10 @@
 
 - `index.html`(根):大厅,含机台卡片 `launchGame(...)`、`GAME_NAMES`、`ACHIEVEMENT_LIST`、成就消息监听。
 - `docs/plans/`:设计与实施规划文档。
+- `shared/tokens.css`:全项目共享设计令牌(配色与节奏唯一来源,见 docs/analysis/2026-08-12-ui-tokens-rhythm.md)。
 - 每款游戏 = 一个自包含目录:`index.html` + `game.js` + `style.css`(不共享代码、不依赖构建)。
+
+> 约定:**共享设计令牌,不共享业务代码**。游戏接入令牌用 `@import '../shared/tokens.css'`,配色一律引用令牌值,禁止再引入色值变体。
 
 ## 新游戏接入清单(以 `schulte/` 为范本)
 

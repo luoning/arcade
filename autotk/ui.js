@@ -220,7 +220,7 @@ function updateSelectedCityUI() {
                 </div>
                 <div class="docked-info-row">
                     <span>城市繁荣度:</span>
-                    <span style="color:#66fcf1;">${cData.value}</span>
+                    <span style="color:#00f5d4;">${cData.value}</span>
                 </div>
                 <div class="docked-info-row" style="flex-direction:column; gap:2px; margin-top:2px;">
                     <span style="color:#888;">地缘连通:</span>
@@ -268,9 +268,9 @@ function updateTacticsUI() {
 
         cardSkillHTML = `
             <div class="${skillClass}" onclick="triggerLordCardSkill()">
-                <div class="tactic-name" style="color: #66fcf1; font-weight: bold;">💙 ${displayTitle}</div>
+                <div class="tactic-name" style="color: #00f5d4; font-weight: bold;">💙 ${displayTitle}</div>
                 <div class="tactic-desc" style="font-size: 0.58rem; color: #aaa;">${displayDesc}</div>
-                <div class="tactic-cost" style="color: #00ffcc; font-weight: bold; border-top: 1px dashed rgba(102,252,241,0.2); padding-top: 2px; margin-top: 2px;">
+                <div class="tactic-cost" style="color: #00f5d4; font-weight: bold; border-top: 1px dashed rgba(0, 245, 212, 0.2); padding-top: 2px; margin-top: 2px;">
                     状态：${displayStatus}
                 </div>
             </div>

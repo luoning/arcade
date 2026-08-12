@@ -1,0 +1,43 @@
+/* ==========================================
+ * Neon Arcade 共享设计令牌 v1
+ * 全项目配色与操作节奏唯一来源
+ * 游戏接入:@import '../shared/tokens.css';
+ * ========================================== */
+:root {
+  /* ---- 霓虹基色 ---- */
+  --neon-cyan: #00f5d4;
+  --neon-pink: #ff007f;
+  --neon-yellow: #fee440;
+  --neon-purple: #9d4edd;
+  --neon-green: #39ff14;
+  --neon-blue: #00bbf9;
+  --neon-amber: #ffb703;
+
+  /* ---- 语义色 ---- */
+  --danger: #ff2e63;
+  --success: #2ecc71;
+  --war: #e74c3c;
+
+  /* ---- 表面与文字 ---- */
+  --bg-deep: #05060f;
+  --bg-panel: rgba(10, 15, 30, 0.82);
+  --bg-chip: rgba(0, 0, 0, 0.35);
+  --text-primary: #f8f9fa;
+  --text-secondary: #9a8eb3;
+  --text-dim: #7f93b5;
+  --line-soft: rgba(255, 255, 255, 0.08);
+  --line-neon: rgba(0, 245, 212, 0.22);
+
+  /* ---- 语义主色(接入方按机台主题注入) ---- */
+  --accent: var(--neon-cyan);
+  --accent-soft: rgba(0, 245, 212, 0.2);
+  --accent-glow: rgba(0, 245, 212, 0.35);
+
+  /* ---- 操作节奏 ---- */
+  --dur-fast: 0.12s;
+  --dur-base: 0.2s;
+  --dur-slow: 0.35s;
+  --dur-toast: 3.5s;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+}

@@ -176,7 +176,7 @@ function renderMap() {
             const contentEl = document.getElementById(`${cityName}_content`);
             if (contentEl) {
                 const newContent = `
-                    状态: <span style="color:#66fcf1;">${statusTexts.join(" / ")}</span><br/>
+                    状态: <span style="color:#00f5d4;">${statusTexts.join(" / ")}</span><br/>
                     繁荣度: ${cityData.value} <br/>
                     连通: ${cityConnections[cityName].connect.join(", ")}
                 `;
@@ -198,7 +198,7 @@ function renderMap() {
                         <strong>${cityName}</strong> - 归属: <span id="${cityName}_owner">${cityData.union}</span>
                         <div>
                             <div id="${cityName}_content" data-content-key="${cityData.value}-${cityData.isWar}-${cityData.avoidWarTurns}" style="width:100%; padding:5px 0;">
-                                状态: <span style="color:#66fcf1;">${statusTexts.join(" / ")}</span><br/>
+                                状态: <span style="color:#00f5d4;">${statusTexts.join(" / ")}</span><br/>
                                 繁荣度: ${cityData.value} <br/>
                                 连通: ${cityConnections[cityName].connect.join(", ")}
                             </div>
