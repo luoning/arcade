@@ -139,7 +139,7 @@ body::before {
   border: 1px solid rgba(255, 183, 3, 0.45);
   border-radius: 8px;
   cursor: pointer;
-  transition: color 0.15s, background 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.12s;
+  transition: color var(--dur-fast), background var(--dur-fast), border-color var(--dur-fast), box-shadow var(--dur-fast), transform var(--dur-fast);
 }
 
 .reset-btn:hover {
@@ -199,7 +199,7 @@ body::before {
   border-radius: 6px;
   padding: 6px 12px;
   cursor: pointer;
-  transition: color 0.15s, border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  transition: color var(--dur-fast), border-color var(--dur-fast), box-shadow var(--dur-fast), background var(--dur-fast);
 }
 
 .seg button:hover {
@@ -299,7 +299,7 @@ body::before {
   border-radius: 8px;
   cursor: pointer;
   touch-action: manipulation;
-  transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s, background 0.12s, color 0.12s, opacity 0.2s;
+  transition: transform var(--dur-fast), box-shadow var(--dur-fast), border-color var(--dur-fast), background var(--dur-fast), color var(--dur-fast), opacity var(--dur-base);
 }
 
 .cell:hover:not(:disabled) {
@@ -398,7 +398,7 @@ body::before {
   padding: 13px 34px;
   cursor: pointer;
   box-shadow: 0 0 22px rgba(255, 183, 3, 0.45);
-  transition: transform 0.12s, box-shadow 0.12s;
+  transition: transform var(--dur-fast), box-shadow var(--dur-fast);
 }
 
 .start-btn:hover,

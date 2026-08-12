@@ -74,7 +74,7 @@ body {
     padding: 4px 10px;
     border-radius: 4px;
     border: 1px solid rgba(255, 255, 255, 0.03);
-    transition: background-color 0.4s ease;
+    transition: background-color var(--dur-slow) ease;
 }
 
 /* 闪烁动效 */
@@ -116,7 +116,7 @@ body {
     font-size: 0.8rem;
     cursor: pointer;
     font-weight: bold;
-    transition: all 0.2s;
+    transition: all var(--dur-base);
 }
 .action-btn-gear:hover {
     background: var(--neon-yellow);
@@ -133,7 +133,7 @@ body {
     font-size: 0.8rem;
     cursor: pointer;
     font-weight: bold;
-    transition: transform 0.2s;
+    transition: transform var(--dur-base);
 }
 .action-btn-exit:hover {
     transform: translateY(-1px);
@@ -201,7 +201,7 @@ body {
     height: 22px;
     min-width: 65px;
     padding: 0 6px;
-    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    transition: transform var(--dur-base), box-shadow var(--dur-base), border-color var(--dur-base);
     background: rgba(11, 12, 16, 0.95);
     cursor: pointer;
 }
@@ -312,7 +312,7 @@ body {
     padding: 12px;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
     z-index: 50;
-    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    transition: all var(--dur-slow) cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 .panel-header-mini {
@@ -533,6 +533,15 @@ body {
     border-left: 3px solid var(--neon-cyan);
 }
 
+/* 统一按压反馈(操作节奏) */
+.b-action-btn:active,
+.mini-script-btn:active,
+.mini-archive-btn:active,
+.lord-skill-btn:active,
+.matrix-edict-btn:active {
+    transform: scale(0.96);
+}
+
 .mini-script-btn {
     width: 100%;
     background: #1f2833;
@@ -544,7 +553,7 @@ body {
     cursor: pointer;
     font-size: 0.75rem;
     text-align: left;
-    transition: all 0.2s;
+    transition: all var(--dur-base);
 }
 
 .mini-script-btn.active, .mini-script-btn:hover {
@@ -564,7 +573,7 @@ body {
     cursor: pointer;
     font-size: 0.75rem;
     text-align: center;
-    transition: all 0.2s;
+    transition: all var(--dur-base);
 }
 
 .mini-archive-btn:hover {
@@ -754,7 +763,7 @@ body {
     font-weight: bold;
     cursor: pointer;
     text-align: center;
-    transition: background 0.2s, color 0.2s;
+    transition: background var(--dur-base), color var(--dur-base);
     margin-top: 8px;
 }
 .docked-back-btn:hover {
@@ -775,7 +784,7 @@ body {
     border-radius: 8px;
     padding: 10px;
     z-index: 1000; /* 高于地图节点 */
-    transition: opacity 0.2s, transform 0.2s;
+    transition: opacity var(--dur-base), transform var(--dur-base);
     pointer-events: auto; /* 必须激活点击事件 */
 }
 
@@ -812,7 +821,7 @@ body {
     font-weight: bold;
     cursor: pointer;
     text-align: center;
-    transition: transform 0.15s;
+    transition: transform var(--dur-fast);
     white-space: nowrap;
 }
 
@@ -903,7 +912,7 @@ body {
     border-radius: 12px;
     cursor: pointer;
     font-size: 0.65rem;
-    transition: all 0.2s;
+    transition: all var(--dur-base);
 }
 
 .speed-btn-mini.active, .speed-btn-mini:hover {
@@ -922,7 +931,7 @@ body {
     font-weight: bold;
     cursor: pointer;
     white-space: nowrap;
-    transition: all 0.2s;
+    transition: all var(--dur-base);
 }
 
 .main-play-btn:hover {
@@ -949,7 +958,7 @@ body {
     align-items: center;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.3s ease;
+    transition: opacity var(--dur-slow) ease;
 }
 
 .settings-modal.active {
@@ -1023,7 +1032,7 @@ body {
     font-size: 0.75rem;
     border-radius: 4px;
     cursor: pointer;
-    transition: background-color 0.2s;
+    transition: background-color var(--dur-base);
 }
 
 .bg-caocao { background: rgba(230, 126, 34, 0.2); }
@@ -1143,7 +1152,7 @@ body {
     border-radius: 8px;
     border: 0px solid rgba(255, 255, 255, 0.15);
     filter: drop-shadow(0 3px 6px rgba(0,0,0,0.6));
-    transition: transform 0.2s ease, filter 0.2s ease;
+    transition: transform var(--dur-base) ease, filter var(--dur-base) ease;
 }
 
 /* 势力标志徽章 - 悬浮在图标右上角 */
@@ -1186,7 +1195,7 @@ body {
     color: #fff;
     white-space: nowrap;
     box-shadow: 0 2px 4px rgba(0,0,0,0.5);
-    transition: border-color 0.2s, box-shadow 0.2s, color 0.2s;
+    transition: border-color var(--dur-base), box-shadow var(--dur-base), color var(--dur-base);
 }
 
 /* 选中高亮效果 */
@@ -1237,7 +1246,7 @@ body {
     text-transform: uppercase;
     letter-spacing: 0.8px;
     box-shadow: 0 0 10px rgba(46, 204, 113, 0.25);
-    transition: all 0.3s ease;
+    transition: all var(--dur-slow) ease;
     animation: greenLordPulse 2s infinite ease-in-out;
 }
 
@@ -1289,7 +1298,7 @@ body {
     margin-bottom: 8px;
     text-align: center;
     box-shadow: 0 0 8px rgba(243, 156, 18, 0.15);
-    transition: all 0.3s;
+    transition: all var(--dur-slow);
 }
 .lord-passive-badge:hover {
     background: rgba(243, 156, 18, 0.16);
@@ -1356,7 +1365,7 @@ body {
     align-items: center;
     justify-content: center;
     background: #111;
-    transition: transform 0.2s, box-shadow 0.2s;
+    transition: transform var(--dur-base), box-shadow var(--dur-base);
 }
 
 .avatar-frame:hover {
