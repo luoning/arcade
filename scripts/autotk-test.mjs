@@ -31,6 +31,7 @@ run('autotk/scenarios/sanfen.js');
 run('autotk/scenarios/qunxiong.js');
 run('autotk/scenarios/guandu.js');
 run('autotk/scenarios/chibi.js');
+global.scriptUnits = global.window.scriptUnits;
 run('autotk/game.js');
 run('autotk/ai.js');
 
@@ -75,6 +76,8 @@ function setup(lord, script) {
   gameState.troops = getDefaultTroops();
   gameState.aiTroops = {};
   Object.keys(units).forEach(u => { if (u !== lord) gameState.aiTroops[u] = buildDefaultTroops(u, units); });
+  gameState.aiEconomy = buildAiEconomy(units);
+  delete gameState.aiEconomy[lord];
   gameState.specialEdicts = {};
   gameState.actionsLeft = 5;
   gameState.selectedCity = null;
@@ -161,6 +164,38 @@ const valBefore = gameState.cities[targetCity].value;
 triggerLordSkill(targetCity);
 assert(gameState.cities[targetCity].value < valBefore, 'rules: hanxiandi drains');
 assert(gameState.cities[hanCity].value > 50000, 'rules: hanxiandi gains own');
+
+// ---- AI 独立经济 ----
+setup('刘备', '三分天下');
+assert(gameState.aiEconomy['曹操'] && gameState.aiEconomy['曹操'].cash > 0, 'ai economy initialized');
+assert(!gameState.aiEconomy['刘备'], 'player excluded from ai economy');
+
+// 缺饷 AI 走募兵分支,玩家国库不受污染
+const foodBefore = gameState.stats.food;
+const cashBefore = gameState.stats.cash;
+gameState.aiEconomy['曹操'].cash = 50000;
+gameState.aiEconomy['曹操'].food = 100000;
+const caoTroopsBefore = total(gameState.aiTroops['曹操']);
+Math.random = () => 0.5;
+nextStep();
+assert(gameState.stats.food === foodBefore && gameState.stats.cash === cashBefore, 'ai econ events do not touch player treasury');
+assert(total(gameState.aiTroops['曹操']) > caoTroopsBefore, 'ai recruited with own treasury');
+assert(gameState.aiEconomy['曹操'].food < 100000, 'ai treasury spent on recruitment');
+
+// AI 进攻扣除战费
+setup('刘备', '三分天下');
+Math.random = () => 0.5;
+const attCashBefore = gameState.aiEconomy['曹操'].cash;
+nextStep();
+assert(gameState.aiEconomy['曹操'].cash === attCashBefore - (CFG.aiEconomy?.warCost || 100000), 'ai attack deducts war cost');
+
+// 存档往返
+setup('刘备', '三分天下');
+gameState.aiEconomy['曹操'].cash = 777;
+saveGame();
+gameState.aiEconomy['曹操'].cash = 1;
+loadGame();
+assert(gameState.aiEconomy['曹操'].cash === 777, 'ai economy survives save/load');
 
 console.log(fails === 0 ? 'ALL AUTOTK REGRESSION CHECKS PASSED' : fails + ' CHECK(S) FAILED');
 process.exit(fails === 0 ? 0 : 1);

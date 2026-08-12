@@ -29,6 +29,7 @@ let gameState = {
     actionsLeft: 0, // 当前剩余可用委任数
     troops: [],      // 玩家部众矩阵编成 [{branch, armor, weapon, doctrine, level, count}]
     aiTroops: {},    // AI 势力编成 { [union]: [...] }
+    aiEconomy: {},   // AI 势力独立钱粮池 { [union]: { cash, food } }
     specialEdicts: {} // 势力专属特种政令 { [faction]: true }
 };
 
@@ -172,6 +173,20 @@ function buildDefaultTroops(unitName, activeUnits) {
         troops[1].doctrine = "DOC_DEFENSIVE"; // 曹魏长兵固守倾向
     }
     return troops;
+}
+
+// 构建各势力独立钱粮池(含玩家,调用方自行剔除)
+function buildAiEconomy(activeUnits) {
+    const eco = {};
+    const ecoCfg = CFG.aiEconomy || {};
+    Object.keys(activeUnits || {}).forEach(unitName => {
+        const homeCount = Math.max(1, (activeUnits[unitName]?.home || []).length);
+        eco[unitName] = {
+            cash: (ecoCfg.baseCash || 1500000) + homeCount * (ecoCfg.perCityCash || 300000),
+            food: (ecoCfg.baseFood || 3000000) + homeCount * (ecoCfg.perCityFood || 600000)
+        };
+    });
+    return eco;
 }
 
 // 由矩阵编成反向同步旧三兵种计数(保持状态栏/存档兼容)

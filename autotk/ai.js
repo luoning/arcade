@@ -48,7 +48,12 @@ function nextStep() {
 
     const owned = getOwnedCities(targetUnit);
     const neighbours = getNeighbours(owned);
-    const isAggressive = !forceEcon && Math.random() < (CFG.combat?.aiAttack?.aggressionRate || 0.65) && neighbours.length > 0;
+    const pLord = getPlayerLordName();
+    const warCost = CFG.aiEconomy?.warCost || 100000;
+    const isPlayerTurn = targetUnit === pLord;
+    const warFunds = isPlayerTurn ? gameState.stats.cash : (gameState.aiEconomy?.[targetUnit]?.cash || 0);
+    const canAffordWar = warFunds >= warCost;
+    const isAggressive = !forceEcon && canAffordWar && Math.random() < (CFG.combat?.aiAttack?.aggressionRate || 0.65) && neighbours.length > 0;
 
     let targetCity = "";
     let change = { people: 0, avator: 0, army_shield: 0, army_cavalry: 0, army_spear: 0, cash: 0, food: 0, means: 0 };
@@ -84,7 +89,6 @@ function nextStep() {
         
         targetCity = bestCity || randChoice(neighbours);
         
-        const pLord = getPlayerLordName();
         // 拦截：如果敌军准备进攻的目标是我方且处于【免战】状态下
         if (gameState.cities[targetCity].union === pLord && gameState.cities[targetCity].avoidWarTurns > 0) {
             logMsg = `大举企图进犯我方防线，但行至【${targetCity}】时守军大开城门弹琴唱曲。敌方怀疑有诈被迫退兵。`;
@@ -103,6 +107,13 @@ function nextStep() {
         const attackers = owned.filter(c => cityConnections[c]?.connect.includes(targetCity));
         const attackerCity = randChoice(attackers) || owned[0];
         gameState.currentWar = { from: attackerCity, to: targetCity };
+
+        // 扣除进攻战费(玩家势力走玩家国库)
+        if (isPlayerTurn) {
+            gameState.stats.cash -= warCost;
+        } else if (gameState.aiEconomy[targetUnit]) {
+            gameState.aiEconomy[targetUnit].cash -= warCost;
+        }
 
         const defender = gameState.cities[targetCity].union;
 
@@ -156,19 +167,19 @@ function nextStep() {
             syncArmyStats(); // 玩家部众发生战损时同步旧计数
         }
 
-        change.cash = randInt(
-            CFG.aiEvents?.warCashMin || -6000,
-            CFG.aiEvents?.warCashMax || 1000
-        );
-        change.food = randInt(
-            CFG.aiEvents?.warFoodMin || -20000,
-            CFG.aiEvents?.warFoodMax || 2000
-        );
+        // 战争损耗归属:玩家参与的战局记入玩家,AI 间战局记入双方 AI 国库
+        if (targetUnit === pLord || defender === pLord) {
+            change.cash = randInt(CFG.aiEvents?.warCashMin || -6000, CFG.aiEvents?.warCashMax || 1000);
+            change.food = randInt(CFG.aiEvents?.warFoodMin || -20000, CFG.aiEvents?.warFoodMax || 2000);
+        } else {
+            const attEco = gameState.aiEconomy[targetUnit];
+            const defEco = gameState.aiEconomy[defender];
+            if (attEco) attEco.cash += randInt(CFG.aiEvents?.warCashMin || -6000, 0);
+            if (defEco) defEco.cash += randInt(0, CFG.aiEvents?.warCashMax || 1000);
+        }
     } else {
         targetCity = randChoice(owned);
         const randEvent = Math.random();
-        const pLord = getPlayerLordName();
-
         if (randEvent < (CFG.aiEvents?.econThreshold || 0.45)) {
             const addedFood = randInt(
                 CFG.aiEvents?.foodGainMin || 20000,
@@ -180,21 +191,36 @@ function nextStep() {
             );
             logMsg = `在【${targetCity}】修筑水利，全境麦浪滚滚，粮食丰登。`;
             logType = "econ";
-            change.food = addedFood;
-            change.cash = randInt(
-                CFG.aiEvents?.cashGainMin || 5000,
-                CFG.aiEvents?.cashGainMax || 20000
-            );
+            if (targetUnit === pLord) {
+                change.food = addedFood;
+                change.cash = randInt(CFG.aiEvents?.cashGainMin || 5000, CFG.aiEvents?.cashGainMax || 20000);
+            } else if (gameState.aiEconomy[targetUnit]) {
+                gameState.aiEconomy[targetUnit].food += addedFood;
+                gameState.aiEconomy[targetUnit].cash += randInt(CFG.aiEvents?.cashGainMin || 5000, CFG.aiEvents?.cashGainMax || 20000);
+            }
         } else if (randEvent < (CFG.aiEvents?.recruitThreshold || 0.75)) {
             const recruitCount = randInt(
                 CFG.aiEvents?.recruitCountMin || 5,
                 CFG.aiEvents?.recruitCountMax || 15
             );
-            logMsg = `在【${targetCity}】开设校场募集乡勇，获得 ${recruitCount} 名长枪步兵入伍。`;
-            mergeTroops(getFactionTroops(targetUnit), { branch: "LNC", armor: "ARM_LEATHER", weapon: "WEP_STANDARD", doctrine: "DOC_STANDARD", level: 1, count: recruitCount });
             if (targetUnit === pLord) {
+                logMsg = `在【${targetCity}】开设校场募集乡勇，获得 ${recruitCount} 名长枪步兵入伍。`;
+                mergeTroops(getFactionTroops(targetUnit), { branch: "LNC", armor: "ARM_LEATHER", weapon: "WEP_STANDARD", doctrine: "DOC_STANDARD", level: 1, count: recruitCount });
                 change.army_spear = recruitCount;
                 syncArmyStats();
+            } else {
+                const eco = gameState.aiEconomy[targetUnit];
+                const ecoCfg = CFG.aiEconomy || {};
+                const foodCost = recruitCount * (ecoCfg.recruitFoodPerUnit || 500);
+                const cashCost = recruitCount * (ecoCfg.recruitCashPerUnit || 300);
+                if (eco && eco.food >= foodCost && eco.cash >= cashCost) {
+                    eco.food -= foodCost;
+                    eco.cash -= cashCost;
+                    mergeTroops(getFactionTroops(targetUnit), { branch: "LNC", armor: "ARM_LEATHER", weapon: "WEP_STANDARD", doctrine: "DOC_STANDARD", level: 1, count: recruitCount });
+                    logMsg = `在【${targetCity}】征调粮饷，募得 ${recruitCount} 名长枪步兵入伍。`;
+                } else {
+                    logMsg = `在【${targetCity}】粮饷不足，暂缓募兵，厉行节俭。`;
+                }
             }
             change.people = randInt(
                 CFG.aiEvents?.peopleGainMin || 20,
@@ -203,14 +229,12 @@ function nextStep() {
         } else {
             logMsg = `派遣偏师在【${targetCity}】郊野深山行军，意外掘出了一箱上古珍宝。`;
             logType = "econ";
-            change.means = randInt(
-                CFG.aiEvents?.meansGainMin || 1,
-                CFG.aiEvents?.meansGainMax || 3
-            );
-            change.cash = randInt(
-                CFG.aiEvents?.meansCashMin || 2000,
-                CFG.aiEvents?.meansCashMax || 8000
-            );
+            if (targetUnit === pLord) {
+                change.means = randInt(CFG.aiEvents?.meansGainMin || 1, CFG.aiEvents?.meansGainMax || 3);
+                change.cash = randInt(CFG.aiEvents?.meansCashMin || 2000, CFG.aiEvents?.meansCashMax || 8000);
+            } else if (gameState.aiEconomy[targetUnit]) {
+                gameState.aiEconomy[targetUnit].cash += randInt(CFG.aiEvents?.meansCashMin || 2000, CFG.aiEvents?.meansCashMax || 8000);
+            }
         }
     }
 
@@ -277,6 +301,7 @@ function nextStep() {
                 tacticRounds: 0, lordSkillCD: gameState.lordSkillCD, history: [...gameState.history],
                 troops: JSON.parse(JSON.stringify(gameState.troops || [])),
                 aiTroops: JSON.parse(JSON.stringify(gameState.aiTroops || {})),
+                aiEconomy: JSON.parse(JSON.stringify(gameState.aiEconomy || {})),
                 matrixConfig: gameState.matrixConfig ? { ...gameState.matrixConfig } : null,
                 specialEdicts: { ...(gameState.specialEdicts || {}) }
             };

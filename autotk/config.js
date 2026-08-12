@@ -31,6 +31,17 @@ const GAME_CONFIG = {
         min: { SWD: 120, LNC: 100, CAV: 40 }
     },
 
+    // 1.7 AI 势力独立经济配置
+    aiEconomy: {
+        baseCash: 1500000,
+        perCityCash: 300000,
+        baseFood: 3000000,
+        perCityFood: 600000,
+        warCost: 100000,
+        recruitFoodPerUnit: 500,
+        recruitCashPerUnit: 300
+    },
+
     // ------------------------------------------
     // 2. 推演速度 (毫秒/回合)
     // ------------------------------------------

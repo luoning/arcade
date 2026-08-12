@@ -74,6 +74,9 @@ function initGame(scriptName) {
         );
         if (hasSpecial) gameState.specialEdicts[unitName] = true;
     });
+    // AI 势力独立钱粮池(剔除玩家)
+    gameState.aiEconomy = buildAiEconomy(activeUnits);
+    delete gameState.aiEconomy[pLord];
 
     const initCash = CFG.initialStats?.cash || 4875231;
     const initMeans = CFG.initialStats?.means || 254;
@@ -454,6 +457,7 @@ function saveGame() {
         history: [ ...gameState.history ],
         troops: JSON.parse(JSON.stringify(gameState.troops || [])),
         aiTroops: JSON.parse(JSON.stringify(gameState.aiTroops || {})),
+        aiEconomy: JSON.parse(JSON.stringify(gameState.aiEconomy || {})),
         matrixConfig: gameState.matrixConfig ? { ...gameState.matrixConfig } : null,
         specialEdicts: { ...(gameState.specialEdicts || {}) }
     };
@@ -498,6 +502,14 @@ function loadGame() {
         gameState.history = loadedState.history || [];
         gameState.troops = Array.isArray(loadedState.troops) ? loadedState.troops : getDefaultTroops();
         gameState.aiTroops = loadedState.aiTroops && typeof loadedState.aiTroops === "object" ? loadedState.aiTroops : {};
+        gameState.aiEconomy = loadedState.aiEconomy && typeof loadedState.aiEconomy === "object" ? loadedState.aiEconomy : {};
+        // 旧档容错:为缺失的 AI 势力补默认钱粮
+        const rebuiltEco = buildAiEconomy(scriptUnits[gameState.script] || {});
+        Object.keys(rebuiltEco).forEach(u => {
+            if (u !== getPlayerLordName() && !gameState.aiEconomy[u]) {
+                gameState.aiEconomy[u] = rebuiltEco[u];
+            }
+        });
         if (loadedState.matrixConfig) {
             gameState.matrixConfig = loadedState.matrixConfig;
         }
