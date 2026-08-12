@@ -921,6 +921,10 @@
       <button id="achievementsBtn" class="icon-btn" title="查看游戏成就">
         🏆
       </button>
+      <!-- 游戏战绩查看按钮 -->
+      <button id="recordsBtn" class="icon-btn" title="查看最佳战绩">
+        📊
+      </button>
     </div>
   </header>
 
@@ -1468,6 +1472,19 @@
     </div>
   </div>
 
+  <!-- 战绩看板 Modal -->
+  <div id="recordsModal" class="achievements-modal">
+    <div class="achievements-content">
+      <div class="achievements-header">
+        <h2>📊 ARCADE RECORDS</h2>
+        <button class="modal-close-btn" id="closeRecordsBtn">&times;</button>
+      </div>
+      <div class="achievements-body" id="recordsList">
+        <!-- 动态生成各游戏最佳战绩 -->
+      </div>
+    </div>
+  </div>
+
   <!-- --- 全屏街机解耦载入机架 (Arcade Cabinet Wrapper Frame) --- -->
   <div id="arcadeFrame" class="arcade-frame-wrapper">
     <header class="frame-header" id="frameHeader">
@@ -2004,6 +2021,79 @@
         achievementsModal.classList.remove('active');
       }
     });
+
+    // --- 跨游戏最佳战绩看板 ---
+    const GAME_RECORDS = [
+      { id: '2048', name: '赛博 2048', icon: '🔢', unit: '分', read: () => parseInt(localStorage.getItem('neon_2048_best'), 10) || 0 },
+      { id: 'dino', name: '赛博小恐龙', icon: '🦖', unit: '米', read: () => parseInt(localStorage.getItem('cyber_dino_best'), 10) || 0 },
+      { id: 'flappy', name: '赛博电磁鸟', icon: '🐦', unit: '分', read: () => parseInt(localStorage.getItem('cyber_flappy_best'), 10) || 0 },
+      { id: 'pacman', name: '赛博吃豆人', icon: '🍕', unit: '分', read: () => parseInt(localStorage.getItem('cyber_pacman_best'), 10) || 0 },
+      { id: 'snake', name: '赛博贪吃蛇', icon: '🐍', unit: '分', read: () => parseInt(localStorage.getItem('cybersnake_best'), 10) || 0 },
+      { id: 'up100', name: '是男人就上100层', icon: '🚀', unit: '层', read: () => parseInt(localStorage.getItem('up100_best'), 10) || 0 },
+      { id: 'schulte', name: '赛博舒尔特方格', icon: '🎯', isTime: true, read: readSchulteBest }
+    ];
+
+    function readSchulteBest() {
+      let best = 0;
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.indexOf('schulte.best.') === 0) {
+            const v = parseInt(localStorage.getItem(k), 10) || 0;
+            if (v > 0 && (best === 0 || v < best)) best = v;
+          }
+        }
+      } catch (e) { best = 0; }
+      return best;
+    }
+
+    function formatRecordMs(ms) {
+      const m = Math.floor(ms / 60000);
+      const s = Math.floor(ms / 1000) % 60;
+      const cs = Math.floor((ms % 1000) / 10);
+      const pad = (v) => String(v).padStart(2, '0');
+      return pad(m) + ':' + pad(s) + '.' + pad(cs);
+    }
+
+    function renderRecords() {
+      const recordsList = document.getElementById('recordsList');
+      if (!recordsList) return;
+      recordsList.innerHTML = '';
+      GAME_RECORDS.forEach(rec => {
+        const value = rec.read();
+        const display = value > 0 ? (rec.isTime ? formatRecordMs(value) : value + ' ' + rec.unit) : '—';
+        const row = document.createElement('div');
+        row.className = 'game-achievements-row';
+        row.innerHTML = `
+          <span>${rec.icon} ${rec.name}</span>
+          <span class="game-row-progress">${display}</span>
+        `;
+        recordsList.appendChild(row);
+      });
+    }
+
+    const recordsBtn = document.getElementById('recordsBtn');
+    const recordsModal = document.getElementById('recordsModal');
+    const closeRecordsBtn = document.getElementById('closeRecordsBtn');
+    if (recordsBtn && recordsModal) {
+      recordsBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        lobbySynth.init();
+        lobbySynth.playTone(700, 900, 0.08);
+        renderRecords();
+        recordsModal.classList.add('active');
+      });
+      if (closeRecordsBtn) {
+        closeRecordsBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          lobbySynth.playTone(500, 400, 0.08);
+          recordsModal.classList.remove('active');
+        });
+      }
+      recordsModal.addEventListener('click', (e) => {
+        if (e.target === recordsModal) recordsModal.classList.remove('active');
+      });
+    }
   </script>
 </body>
 </html>
