@@ -155,11 +155,11 @@ assert(Math.abs(cd.defPower / cdPlain.defPower - 1.35) < 0.01, 'rules: caocao de
 // ---- 汉献帝技能 ----
 setup('汉献帝', '群雄并起');
 const hanCity = findCity('汉献帝');
-const enemyCity = Object.keys(window.scriptUnits['群雄并起']).find(u => u !== '汉献帝');
+const targetCity = '陈留'; // 曹操地盘,与献帝洛阳接壤
 gameState.activeLordSkillName = '勤王密诏';
-const valBefore = gameState.cities[findCity(enemyCity)].value;
-triggerLordSkill(findCity(enemyCity));
-assert(gameState.cities[findCity(enemyCity)].value < valBefore, 'rules: hanxiandi drains');
+const valBefore = gameState.cities[targetCity].value;
+triggerLordSkill(targetCity);
+assert(gameState.cities[targetCity].value < valBefore, 'rules: hanxiandi drains');
 assert(gameState.cities[hanCity].value > 50000, 'rules: hanxiandi gains own');
 
 console.log(fails === 0 ? 'ALL AUTOTK REGRESSION CHECKS PASSED' : fails + ' CHECK(S) FAILED');
