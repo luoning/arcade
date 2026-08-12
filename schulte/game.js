@@ -42,49 +42,15 @@
   let startAt = 0;
   let rafId = null;
 
-  // ---------- Web Audio 合成音效 ----------
-  let audioCtx = null;
-
+  // ---------- 共享音效(shared/sfx.js) ----------
   function ensureAudio() {
-    if (!audioCtx) {
-      try {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      } catch (e) {
-        /* 无声环境直接忽略 */
-      }
-    }
-    if (audioCtx && audioCtx.state === 'suspended') {
-      audioCtx.resume();
-    }
-  }
-
-  function tone(freq, dur, type, gain) {
-    if (!audioCtx) return;
-    try {
-      const osc = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.value = freq;
-      osc.connect(g);
-      g.connect(audioCtx.destination);
-      const t = audioCtx.currentTime;
-      g.gain.setValueAtTime(gain, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-      osc.start(t);
-      osc.stop(t + dur);
-    } catch (e) {
-      /* ignore */
-    }
+    if (window.ArcadeSFX) window.ArcadeSFX.ensure();
   }
 
   const sfx = {
-    correct() { tone(920, 0.07, 'sine', 0.06); },
-    wrong() { tone(150, 0.16, 'square', 0.05); },
-    win() {
-      tone(523.25, 0.12, 'sine', 0.08);
-      setTimeout(() => tone(659.25, 0.12, 'sine', 0.08), 110);
-      setTimeout(() => tone(783.99, 0.22, 'sine', 0.08), 220);
-    }
+    correct() { if (window.ArcadeSFX) window.ArcadeSFX.correct(); },
+    wrong() { if (window.ArcadeSFX) window.ArcadeSFX.wrong(); },
+    win() { if (window.ArcadeSFX) window.ArcadeSFX.win(); }
   };
 
   // ---------- 成绩存档 ----------
