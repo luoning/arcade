@@ -39,6 +39,15 @@
 - `npm run serve`(本地起 8765 端口静态服务)。
 - 新逻辑优先用 DOM 桩沙盘测试(schulte 模式)或无头 Chrome 冒烟。
 
+### 沙箱环境注意事项(DSH 会话)
+
+- 在 DSH workspace-write 沙箱内,任何**通过管道捕获子进程输出**的原生命令都会被拒绝(`node.exe` 报 `Access is denied`,Node `spawnSync`/`spawn` 返回 `status=null`),与代码本身无关。
+- 后果:`npm run check` 曾对全部 JS 文件误报 `SYNTAX FAIL`;`smoke-games.mjs` 的 Chrome/python 子进程部分在沙箱内同样无法运行。
+- 规避原则:
+  - 检查脚本一律用 `stdio: 'inherit'` / `'ignore'` 直连终端,**不捕获子进程输出**(`scripts/check-js.mjs` 已按此修复);
+  - 临时单文件验证用不带重定向的 `node --check <file>`(exit 0 即通过);
+  - 需要捕获子进程输出的脚本(`npm run smoke` 等)请在普通终端运行。
+
 ## 提交规范
 
 - Conventional Commits:`feat:` / `fix:` / `docs:` / `refactor:` / `test:` / `style:` / `chore:` / `perf:`。

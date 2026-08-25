@@ -29,11 +29,13 @@ let htmlCount = 0;
 for (const file of walk(ROOT)) {
   if (extname(file) === '.js') {
     jsCount++;
-    const res = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
+    // stdio:'inherit' 而非默认管道捕获:在 DSH 沙箱下 piped stdio 子进程会被拒
+    // (Access is denied / status=null),导致全部文件误报;node --check 的错误
+    // 输出此时直接走终端,无需再读取 res.stderr。
+    const res = spawnSync(process.execPath, ['--check', file], { stdio: 'inherit' });
     if (res.status !== 0) {
       failures++;
       console.error(`SYNTAX FAIL: ${file}`);
-      if (res.stderr) console.error(res.stderr.trim());
     }
   } else {
     htmlCount++;
